@@ -451,118 +451,116 @@ p {
     gap: 1.5rem
 }
 
-.station-list {
+.station-route-wrap {
     position: relative;
-    isolation: isolate;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: start;
-    gap: 0
+    min-width: 0;
+    min-height: 15.5rem;
+    overflow: hidden
 }
 
-.station-list::before {
-    content: "";
+.station-route {
     position: absolute;
-    z-index: -1;
-    inset-inline: 12.5%;
-    top: 1.4rem;
-    height: .45rem;
-    border-radius: 99px;
-    background: linear-gradient(90deg, #b9c3d5 0%, #62b9c0 45%, #ff8eae 100%)
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none
+}
+
+.station-route-mobile {
+    display: none
+}
+
+.station-route-track, .station-route-progress {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-width: 4.5
+}
+
+.station-route-track {
+    stroke: #dfe4ea
+}
+
+.station-route-progress {
+    stroke: #f5b91d
+}
+
+.station-list {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    padding: 0;
+    margin: 0;
+    list-style: none
 }
 
 .station-node {
-    min-width: 0;
-    display: flex;
-    justify-content: center
+    position: absolute;
+    left: var(--station-x, 0px);
+    top: var(--station-y, 0px);
+    width: 2.8rem;
+    height: 2.8rem;
+    transform: translate(-50%, -50%)
 }
 
 .station-button {
     width: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: .55rem;
-    padding: 0 .55rem .5rem;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 0;
     border: 0;
-    border-radius: 1rem;
+    border-radius: 50%;
     background: transparent;
     color: var(--navy);
-    text-align: center;
-    font-family: AlmoniZar;
-    font-size: 1.15rem;
-    cursor: pointer;
-    transition: transform .2s ease, color .2s ease
+    cursor: pointer
 }
 
 .station-marker {
-    width: 3.25rem;
-    height: 3.25rem;
-    flex: 0 0 3.25rem;
+    width: 2.8rem;
+    height: 2.8rem;
     display: grid;
     place-items: center;
-    border: 4px solid #fff;
+    border: 0;
     border-radius: 50%;
-    background: #e2e7ef;
-    color: #526078;
-    box-shadow: 0 2px 8px #071b4b24;
+    background: #e6e9ee;
+    color: #687386;
     font-family: AlmoniZar;
-    font-size: 1.2rem;
-    transition: transform .2s ease, background .2s ease, box-shadow .2s ease
-}
-
-.station-icon {
-    min-height: 2.2rem;
-    display: grid;
-    place-items: center;
-    font-size: 1.8rem;
-    line-height: 1
+    font-size: 1.35rem;
+    font-weight: 700;
+    transition: background-color .18s ease, box-shadow .18s ease
 }
 
 .station-title {
-    max-width: 12rem;
-    line-height: 1.2
-}
-
-.station-node-open .station-marker {
-    background: var(--pink);
-    color: var(--navy)
-}
-
-.station-node-complete .station-marker {
-    background: var(--teal);
-    color: var(--navy)
-}
-
-.station-node-locked .station-button {
-    color: var(--muted);
-    cursor: not-allowed
-}
-
-.station-node-locked .station-icon {
-    opacity: .45
-}
-
-.station-button[aria-current=step] {
+    position: absolute;
+    top: calc(100% + .55rem);
+    left: 50%;
+    width: clamp(9rem, 15vw, 12rem);
+    transform: translateX(-50%);
     color: var(--navy);
-    font-weight: 700
+    text-align: center;
+    font-family: AlmoniZar;
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.2;
+    direction: rtl
+}
+
+.station-node-open .station-marker,
+.station-node-complete .station-marker {
+    background: #f5b91d;
+    color: #fff
 }
 
 .station-button[aria-current=step] .station-marker {
-    transform: scale(1.12);
-    box-shadow: 0 0 0 4px var(--pale-pink), 0 4px 12px #071b4b30
+    box-shadow: 0 0 0 3px #fff6e4
 }
 
-.station-button:not(:disabled):hover .station-marker {
-    transform: translateY(-3px)
-}
-
-.station-button[aria-current=step]:hover .station-marker {
-    transform: translateY(-3px) scale(1.12)
+.station-node-locked .station-button {
+    cursor: not-allowed
 }
 
 .station-button:focus-visible {
@@ -846,48 +844,37 @@ blockquote {
     }
 
     .station-list {
-        grid-template-columns:1fr;
-        gap: .15rem
+        min-height: 37.5rem
     }
 
-    .station-list::before {
-        inset-inline: auto;
-        inset-inline-start: 1.4rem;
-        top: 1.5rem;
-        bottom: 1.5rem;
-        width: .45rem;
-        height: auto;
-        background: linear-gradient(180deg, #ff8eae 0%, #62b9c0 55%, #b9c3d5 100%)
+    .station-route-wrap {
+        min-height: 37.5rem
     }
 
-    .station-node {
-        justify-content: stretch
+    .station-route-desktop {
+        display: none
     }
 
-    .station-button {
-        min-height: 4.5rem;
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: .8rem;
-        padding: .45rem .2rem;
-        text-align: right
-    }
-
-    .station-marker {
-        width: 2.9rem;
-        height: 2.9rem;
-        flex-basis: 2.9rem;
-        border-width: 3px
-    }
-
-    .station-icon {
-        width: 2.4rem;
-        flex: 0 0 2.4rem;
-        font-size: 1.55rem
+    .station-route-mobile {
+        display: block
     }
 
     .station-title {
-        max-width: none
+        top: 50%;
+        width: clamp(5rem, calc(50vw - 6rem), 8rem);
+        transform: translateY(-50%);
+        font-size: 1.05rem
+    }
+
+    .station-node:nth-child(odd) .station-title {
+        left: calc(100% + .55rem);
+        text-align: right
+    }
+
+    .station-node:nth-child(even) .station-title {
+        right: calc(100% + .55rem);
+        left: auto;
+        text-align: right
     }
 }
 
