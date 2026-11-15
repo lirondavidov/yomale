@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b4b">
+  <title>פאזל של התאמות | יומלא</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=4">
+</head>
+<body>
+  <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg container" aria-label="ניווט ראשי">
+      <a class="navbar-brand" href="#top" aria-label="יומלא – לראש העמוד"><span class="brand-logo-window"><img src="images/logo.png" alt=""></span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="פתיחת תפריט">☰</button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="#people">מכירים את הקבוצה</a></li>
+          <li class="nav-item"><a class="nav-link" href="#learn">לומדים להתאים</a></li>
+          <li class="nav-item"><a class="nav-link" href="#practice">תרגול</a></li>
+          <li class="nav-item"><a class="nav-link" href="#assessment">הערכה</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero section-pad" id="top" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">יחידת למידה למדריכים ולמדריכות</p>
+          <h1 id="hero-title">פאזל של התאמות</h1>
+          <p class="hero-lead">יש לכם רעיון לפעילות קבוצתית, אבל איך תוודאו שכל המשתתפים יוכלו לקחת בה חלק?</p>
+          <p>כל קבוצה מורכבת ממשתתפים עם צרכים והעדפות שונות. ביחידה הזו נכיר שלושה משתתפים ונלמד כיצד התאמות בהוראות, בסביבה ובדרך ההשתתפות יכולות לעזור לכל אחד מהם.</p>
+          <a class="btn btn-primary btn-lg" href="#people">בואו נתחיל להרכיב <span aria-hidden="true">←</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="puzzle-piece piece-pink">1</div><div class="puzzle-piece piece-yellow">2</div><div class="puzzle-piece piece-teal">3</div><div class="puzzle-piece piece-blue">+</div></div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="people" aria-labelledby="people-title">
+      <div class="container">
+        <div class="section-heading"><p class="eyebrow">מתחילים בהיכרות</p><h2 id="people-title">לפני שמתחילים – מכירים את המשתתפים</h2><p>לכל אחד צורך מעט שונה. בחרו כרטיס כדי להכיר אותו.</p></div>
+        <div class="row g-4" id="peopleCards"></div>
+      </div>
+    </section>
+
+    <section class="section-pad section-tint" id="learn" aria-labelledby="learn-title">
+      <div class="container">
+        <div class="section-heading"><p class="eyebrow">שלושה חלקים בפאזל</p><h2 id="learn-title">לומדים להתאים את הפעילות</h2><p>הפעילות שלנו: הרכבת תמונה משותפת באמצעות כרטיסיות נייר מוכנות, לילדים בגילאי 8–12.</p></div>
+        <article class="lesson-card" aria-labelledby="ori-title">
+          <div class="lesson-intro"><span class="lesson-number">01</span><div><p class="eyebrow">אורי · הוראות ורצף</p><h3 id="ori-title">מתאימים את ההוראות – צעד אחר צעד</h3><p>כאשר כל ההוראות ניתנות בבת אחת, אורי מתקשה להבין מה לעשות קודם ומה מגיע אחר כך. כדאי לחלק את ההוראות לשלבים קטנים וברורים.</p></div></div>
+          <div class="row g-4 align-items-center">
+            <div class="col-md-5"><div class="puzzle-grid" id="oriPuzzle" role="group" aria-label="ארבעת עקרונות ההוראה"></div></div>
+            <div class="col-md-7"><div class="content-panel" id="oriContent" aria-live="polite" aria-atomic="true"></div></div>
+          </div>
+        </article>
+
+        <article class="lesson-card" aria-labelledby="maya-title">
+          <div class="lesson-intro"><span class="lesson-number">02</span><div><p class="eyebrow">מאיה · סביבה וציוד</p><h3 id="maya-title">מתאימים את הסביבה – יוצרים מקום נוח להשתתפות</h3><p>מאיה אוהבת להשתתף, אבל רעש רב מקשה עליה להתרכז. עברו על סביבת הפעילות ובחרו נקודה כדי לגלות התאמה.</p></div></div>
+          <div class="room-layout">
+            <div class="room-illustration" role="group" aria-label="חדר הפעילות של מאיה. בחרו נקודה כדי לגלות התאמה">
+              <img class="room-image" src="images/room - hot spots.png" alt="" aria-hidden="true">
+              <button type="button" class="hotspot hs-1" data-hotspot="0" aria-label="נקודה 1: בחירת מקום שקט" aria-pressed="false">1</button><button type="button" class="hotspot hs-2" data-hotspot="1" aria-label="נקודה 2: צמצום גירויים מיותרים" aria-pressed="false">2</button><button type="button" class="hotspot hs-3" data-hotspot="2" aria-label="נקודה 3: ארגון החומרים" aria-pressed="false">3</button><button type="button" class="hotspot hs-4" data-hotspot="3" aria-label="נקודה 4: התאמת סידור הישיבה" aria-pressed="false">4</button>
+            </div>
+            <div class="content-panel" id="mayaContent" aria-live="polite" aria-atomic="true"><h4>בחרו נקודה באיור</h4><p>ההסבר המתאים יופיע כאן.</p></div>
+          </div>
+        </article>
+
+        <article class="lesson-card" aria-labelledby="noam-title">
+          <div class="lesson-intro"><span class="lesson-number">03</span><div><p class="eyebrow">נועם · אפשרויות השתתפות</p><h3 id="noam-title">מתאימים את ההשתתפות – כל אחד בדרך שלו</h3><p>נועם מעדיף קודם להתבונן ולהבין מה קורה. אפשר להצטרף בהדרגה, לבחור דרך השתתפות ולקבל זמן.</p></div></div>
+          <div class="path-layout noam-route"><ol class="station-list" id="stations" aria-label="מסלול ההצטרפות של נועם"></ol><div class="content-panel" id="stationContent" aria-live="polite" aria-atomic="true"></div></div>
+        </article>
+        <div class="puzzle-progress" aria-label="התקדמות ביחידה"><span class="progress-piece done">✓ <span class="visually-hidden">הוראות הושלמו</span></span><span class="progress-piece done">✓ <span class="visually-hidden">סביבה הושלמה</span></span><span class="progress-piece done">✓ <span class="visually-hidden">השתתפות הושלמה</span></span><span class="progress-piece">4</span></div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="practice" aria-labelledby="practice-title">
+      <div class="container narrow-container"><div class="section-heading"><p class="eyebrow">עכשיו תורכם</p><h2 id="practice-title">איך תתאימו את הפעילות?</h2><p>בכל מצב בחרו את ההתאמה המתאימה ביותר.</p></div>
+        <div class="quiz-card" id="quiz" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section-pad section-tint" id="assessment" aria-labelledby="assessment-title">
+      <div class="container narrow-container"><div class="section-heading"><p class="eyebrow">מקרה חדש</p><h2 id="assessment-title">עכשיו אתם המדריכים</h2><p>חשבו כיצד הייתם מתאימים את הפעילות לאיתי.</p></div>
+        <form id="assessmentForm" class="assessment-card" novalidate>
+          <fieldset class="form-block"><legend>עד כמה אתם מרגישים בטוחים ביכולת שלכם להתאים פעילות לצרכים שונים של משתתפים?</legend><div class="choice-grid"><label class="choice-card"><input type="radio" name="confidence" value="high"><span>בטוחים מאוד</span></label><label class="choice-card"><input type="radio" name="confidence" value="mid"><span>די בטוחים</span></label><label class="choice-card"><input type="radio" name="confidence" value="low"><span>עדיין לא בטוחים</span></label></div><p class="field-error" id="confidenceError"></p></fieldset>
+          <div class="case-box"><h3>איך הייתם מתאימים את הפעילות לאיתי?</h3><p>איתי מתקשה לבחור כרטיסייה מתוך כמות גדולה של כרטיסיות, והוא מתוסכל.</p><blockquote>„אני לא מצליח למצוא את מה שמתאים!”</blockquote></div>
+          <fieldset class="form-block"><legend>1. מהו החסם המרכזי של איתי?</legend><div id="assessQ1" class="option-stack"></div><p class="field-error" id="q1Error"></p><div class="feedback" id="q1Feedback" aria-live="polite"></div></fieldset>
+          <fieldset class="form-block"><legend>2. אילו התאמות עשויות לעזור לאיתי? סמנו את כל המתאימות.</legend><div id="assessQ2" class="option-stack"></div><button type="button" class="btn btn-outline-primary" id="checkMulti">בדיקת תשובה</button><p class="field-error" id="q2Error"></p><div class="feedback" id="q2Feedback" aria-live="polite"></div></fieldset>
+          <div class="form-block"><label for="openAnswer" class="form-label">3. איזה מידע נוסף כדאי לברר לפני שבוחרים התאמה?</label><p id="openHint">כתבו מה תרצו לשאול את איתי או לבדוק לגבי הקושי וההעדפות שלו.</p><textarea id="openAnswer" class="form-control" rows="4" aria-describedby="openHint openError"></textarea><p class="field-error" id="openError"></p><button type="button" class="btn btn-outline-primary mt-3" id="checkOpen">שליחת תשובה</button><div class="feedback" id="openFeedback" aria-live="polite"></div></div>
+          <p class="field-error" id="formError" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-lg">סיום ההערכה</button>
+        </form>
+        <div class="assessment-card completion d-none" id="completion" tabindex="-1"><div class="completion-puzzle" aria-hidden="true">🧩</div><h3>התאמה טובה מתחילה בהקשבה</h3><p>תכנון נכון, הקשבה וגמישות מאפשרים לכל משתתף לקחת חלק בדרך שמתאימה לו.</p><button class="btn btn-outline-primary" id="reviewAnswers">חזרה לתשובות</button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container">יומלא · כל חלק ייחודי, ויחד יוצרים שייכות.</div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
