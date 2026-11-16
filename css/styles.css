@@ -337,7 +337,7 @@ p {
 }
 
 .lesson-quote {
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
     margin: 0;
     color: #8d2850;
