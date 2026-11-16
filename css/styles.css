@@ -387,6 +387,13 @@ p {
     align-items: stretch
 }
 
+.maya-room-layout {
+    display: block;
+    width: 100%;
+    max-width: 70rem;
+    margin-inline: auto
+}
+
 .room-illustration {
     position: relative;
     width: 100%;
@@ -408,7 +415,7 @@ p {
 .hotspot {
     position: absolute;
     z-index: 2;
-    width: clamp(2.3rem, 6.2%, 3.6rem);
+    width: clamp(1.9rem, 4.8%, 2.8rem);
     aspect-ratio: 1;
     border: 3px solid #fff;
     border-radius: 50%;
@@ -416,14 +423,110 @@ p {
     color: #fff;
     font-family: AlmoniZar;
     font-size: 1.2rem;
-    box-shadow: 0 2px 8px #0006;
-    transform: translate(-50%, -50%)
+    box-shadow: 0 2px 8px #0006, 0 0 0 0 rgba(7, 27, 75, .3);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    animation: hotspot-pulse 2.8s ease-in-out infinite
 }
 
 .hotspot[aria-pressed=true] {
-    background: var(--pink);
-    color: #160b14;
-    outline: 3px solid var(--navy)
+    outline: 3px solid #fff;
+    box-shadow: 0 2px 8px #0006, 0 0 0 5px rgba(7, 27, 75, .85);
+    animation: none
+}
+
+.hotspot:focus-visible {
+    outline: 3px solid #fff;
+    box-shadow: 0 0 0 6px var(--navy)
+}
+
+.hotspot::after {
+    position: absolute;
+    z-index: 5;
+    right: 50%;
+    bottom: calc(100% + .65rem);
+    width: max-content;
+    max-width: min(15rem, 68vw);
+    padding: .35rem .7rem;
+    border-radius: .55rem;
+    background: var(--white);
+    color: var(--navy);
+    box-shadow: 0 3px 12px rgba(7, 27, 75, .2);
+    content: attr(data-title);
+    font: 700 1rem/1.3 Almoni, Arial, sans-serif;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(50%);
+    transition: opacity .15s ease
+}
+
+.hotspot:hover::after, .hotspot:focus-visible::after {
+    opacity: 1
+}
+
+@keyframes hotspot-pulse {
+    0%, 100% { box-shadow: 0 2px 8px #0006, 0 0 0 0 rgba(7, 27, 75, .65) }
+    50% { box-shadow: 0 2px 8px #0006, 0 0 0 8px rgba(7, 27, 75, .12) }
+}
+
+.maya-dialog {
+    position: fixed;
+    width: min(38rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: min(85vh, 48rem);
+    margin: auto;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    overflow-y: auto;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    direction: rtl
+}
+
+.maya-dialog::backdrop {
+    background: rgba(7, 27, 75, .58)
+}
+
+.maya-dialog h4 {
+    margin: .25rem 0 1rem;
+    font-size: clamp(1.5rem, 4vw, 2rem)
+}
+
+.maya-dialog p {
+    margin-bottom: 1rem
+}
+
+.maya-dialog-close {
+    position: absolute;
+    top: .8rem;
+    right: .8rem;
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid #d9e0eb;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--navy);
+    font: 400 1.7rem/1 Almoni, Arial, sans-serif;
+    cursor: pointer
+}
+
+.maya-dialog-close:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px
+}
+
+.maya-example {
+    padding: 1rem 1.2rem;
+    border-radius: .9rem;
+    background: var(--pale-pink)
+}
+
+.maya-example p {
+    margin: .35rem 0 0
 }
 
 .hs-1 {
