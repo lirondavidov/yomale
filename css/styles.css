@@ -404,6 +404,26 @@ p {
     min-height: 190px
 }
 
+#oriContent {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent
+}
+
+#oriContent h4 {
+    color: var(--principle-dark, var(--navy))
+}
+
+#oriContent .example-box {
+    background: var(--principle-fill, #fff)
+}
+
+#oriContent[data-principle="0"] { --principle-dark: #bd2f68; --principle-fill: #ffe8f0 }
+#oriContent[data-principle="1"] { --principle-dark: #8b5a00; --principle-fill: #fff3d8 }
+#oriContent[data-principle="2"] { --principle-dark: #187984; --principle-fill: #e5f5f6 }
+#oriContent[data-principle="3"] { --principle-dark: #435d9a; --principle-fill: #e8edfa }
+
 .content-panel ol, .content-panel ul {
     padding-right: 1.5rem
 }
@@ -1123,6 +1143,7 @@ blockquote {
 }
 
 .ori-piece.is-selected .piece-shape {
+    fill: var(--piece-hover);
     stroke: var(--navy);
     stroke-width: 2
 }
