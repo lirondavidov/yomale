@@ -141,10 +141,12 @@ p {
 }
 
 .nav-link {
-    font-size: 1.15rem
+    font-size: 1.3rem
 }
 
-.nav-link:hover {
+.nav-link:hover,
+.nav-link.is-active,
+.nav-link:focus-visible {
     color: var(--pink)
 }
 

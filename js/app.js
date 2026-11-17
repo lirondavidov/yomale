@@ -59,3 +59,19 @@ if(window.gsap&&window.DrawSVGPlugin){gsap.registerPlugin(DrawSVGPlugin)}
 renderPeople();renderPrinciples();renderMaya();renderStations();renderQuiz();renderAssessmentOptions();
 window.addEventListener('resize',()=>{positionStations();setRouteProgress(openedStation)},{passive:true});
 document.querySelectorAll('[name=q1]').forEach(input=>input.addEventListener('change',()=>{const correct=Number(input.value)===0;const feedback=document.querySelector('#q1Feedback');feedback.className=`feedback ${correct?'success':'try'}`;feedback.textContent=correct?'נכון! החסם הוא הקושי לבחור מתוך כמות גדולה של כרטיסיות.':'חשבו שוב על מה שאיתי מתאר: הוא מתקשה למצוא כרטיסייה מתאימה בתוך מבחר גדול.'}));
+
+const navigationLinks=[...document.querySelectorAll('.navbar .nav-link')];
+const navigationSections=navigationLinks.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
+function setActiveNavigation(section){navigationLinks.forEach(link=>{const isActive=link.getAttribute('href')===`#${section.id}`;if(isActive){link.classList.add('is-active');link.setAttribute('aria-current','location')}else{link.classList.remove('is-active');link.removeAttribute('aria-current')}})}
+let navigationUpdatePending=false;
+let pendingNavigationSection=null;
+let navigationScrollEndTimer;
+function updateActiveNavigation(){navigationUpdatePending=false;const headerBottom=document.querySelector('.site-header').getBoundingClientRect().bottom;const marker=window.scrollY+headerBottom+8;if(pendingNavigationSection){const targetTop=pendingNavigationSection.getBoundingClientRect().top+window.scrollY;if(Math.abs(targetTop-marker)<16){pendingNavigationSection=null}else{setActiveNavigation(pendingNavigationSection);return}}let current=navigationSections.find(section=>{const top=section.getBoundingClientRect().top+window.scrollY;return top<=marker&&top+section.offsetHeight>marker});if(!current&&window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2)current=navigationSections[navigationSections.length-1];if(current)setActiveNavigation(current);else navigationLinks.forEach(link=>{link.classList.remove('is-active');link.removeAttribute('aria-current')})}
+function scheduleNavigationUpdate(){if(navigationUpdatePending)return;navigationUpdatePending=true;window.requestAnimationFrame(updateActiveNavigation)}
+window.addEventListener('scroll',()=>{scheduleNavigationUpdate();if(pendingNavigationSection){window.clearTimeout(navigationScrollEndTimer);navigationScrollEndTimer=window.setTimeout(()=>{pendingNavigationSection=null;scheduleNavigationUpdate()},300)}},{passive:true});
+window.addEventListener('scrollend',()=>{if(pendingNavigationSection){pendingNavigationSection=null;scheduleNavigationUpdate()}},{passive:true});
+window.addEventListener('resize',scheduleNavigationUpdate,{passive:true});
+window.addEventListener('hashchange',scheduleNavigationUpdate);
+window.addEventListener('load',scheduleNavigationUpdate,{once:true});
+navigationLinks.forEach(link=>link.addEventListener('click',()=>{pendingNavigationSection=document.querySelector(link.getAttribute('href'));setActiveNavigation(pendingNavigationSection);const menu=document.querySelector('#mainNav');if(menu.classList.contains('show')&&window.bootstrap?.Collapse)window.bootstrap.Collapse.getOrCreateInstance(menu).hide();scheduleNavigationUpdate()}));
+scheduleNavigationUpdate();
