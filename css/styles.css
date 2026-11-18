@@ -958,26 +958,30 @@ p {
     margin-top: 1.5rem
 }
 
-.quiz-controls .btn {
+.quiz-controls .btn,
+#submitAssessment {
     border-color: var(--navy);
     background: #fff;
     color: var(--navy);
 }
 
-.quiz-controls .btn:hover:not(:disabled) {
+.quiz-controls .btn:hover:not(:disabled),
+#submitAssessment:hover:not(:disabled) {
     border-color: var(--navy);
     background: var(--navy);
     color: #fff;
 }
 
-.quiz-controls .btn:disabled {
+.quiz-controls .btn:disabled,
+#submitAssessment:disabled {
     border-color: #d1d5db;
     background: #e5e7eb;
     color: #6b7280;
     opacity: 1;
 }
 
-.quiz-controls .btn:focus-visible {
+.quiz-controls .btn:focus-visible,
+#submitAssessment:focus-visible {
     outline: 3px solid #2aa7b5;
     outline-offset: 3px;
 }
@@ -1097,15 +1101,17 @@ blockquote {
 .assessment-sort-board { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); direction: ltr; align-items: start; gap: 1.5rem; margin-top: 1rem; }
 .assessment-sort-bank { grid-column: 1; grid-row: 1; display: grid; gap: .7rem; direction: rtl; }
 .assessment-sort-list { grid-column: 2; grid-row: 1; display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; direction: rtl; }
-.assessment-sort-source, .assessment-sort-slot { height: 10.5rem; min-height: 10.5rem; box-sizing: border-box; }
+.assessment-sort-source, .assessment-sort-slot { min-height: 5.5rem; box-sizing: border-box; transition: transform .18s ease, box-shadow .18s ease; }
+.assessment-sort-source:not(.is-assigned):hover, .assessment-sort-slot:not(.is-empty):hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(7,27,75,.16); cursor: grab; }
+@media (prefers-reduced-motion: reduce) { .assessment-sort-source, .assessment-sort-slot { transition: none; } .assessment-sort-source:not(.is-assigned):hover, .assessment-sort-slot:not(.is-empty):hover { transform: none; } }
 .assessment-sort-source { display: grid; grid-template-columns: minmax(0, 1fr) 1.5rem; grid-template-rows: minmax(0, 1fr); gap: .5rem .85rem; align-items: center; padding: .85rem 1rem; border: 1px solid #e2e7ee; border-radius: .8rem; color: var(--navy); background: #fff; box-shadow: 0 2px 5px rgba(7,27,75,.08); direction: ltr; text-align: right; font: inherit; }
 .assessment-sort-source.is-assigned { border-style: dashed; color: transparent; background: #f8fbfb; box-shadow: none; }
 .assessment-sort-source.is-assigned > * { visibility: hidden; }
 .assessment-sort-source .sort-source-copy { grid-column: 1; grid-row: 1; direction: rtl; }
 .assessment-sort-source .drag-handle { grid-column: 2; grid-row: 1; justify-self: center; color: #7b8492; font-size: 1.4rem; line-height: 1; cursor: grab; }
 .assessment-sort-source:focus-visible, .sort-controls button:focus-visible { outline: 3px solid #234d7b; outline-offset: 2px; }
-.assessment-sort-slot { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem; align-items: center; gap: .6rem .8rem; padding: .85rem; border: 2px dashed #85c9c8; border-radius: .8rem; background: #f7fbfb; direction: ltr; text-align: right; }
-.assessment-sort-slot > .sort-position { grid-column: 2; grid-row: 1; justify-self: center; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: #fff; background: var(--teal); font-weight: 700; }
+.assessment-sort-slot { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem; align-items: center; gap: .6rem .8rem; padding: .85rem; border: 2px dashed var(--navy); border-radius: .8rem; background: #f7fbfb; direction: ltr; text-align: right; }
+.assessment-sort-slot > .sort-position { grid-column: 2; grid-row: 1; justify-self: center; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: #fff; background: var(--navy); font-weight: 700; }
 .assessment-sort-slot > .sort-copy, .assessment-sort-slot > .sort-placeholder { grid-column: 1; grid-row: 1; min-width: 0; direction: rtl; text-align: right; }
 .assessment-sort-slot.is-empty { background: #f8fbfb; }
 .assessment-sort-slot > .sort-controls { grid-column: 1; grid-row: 2; justify-self: start; display: flex; flex-wrap: wrap; gap: .35rem; }
