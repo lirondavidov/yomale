@@ -491,29 +491,36 @@ p {
 .hotspot {
     position: absolute;
     z-index: 2;
-    width: clamp(1.9rem, 4.8%, 2.8rem);
+    width: clamp(1.35rem, 3.4%, 2rem);
     aspect-ratio: 1;
-    border: 3px solid #fff;
+    border: 2px solid #fff;
     border-radius: 50%;
     background: var(--navy);
     color: #fff;
     font-family: AlmoniZar;
-    font-size: 1.2rem;
+    font-size: 1rem;
     box-shadow: 0 2px 8px #0006, 0 0 0 0 rgba(7, 27, 75, .3);
     transform: translate(-50%, -50%);
     cursor: pointer;
+    transition: transform .18s ease;
     animation: hotspot-pulse 2.8s ease-in-out infinite
 }
 
-.hotspot[aria-pressed=true] {
-    outline: 3px solid #fff;
-    box-shadow: 0 2px 8px #0006, 0 0 0 5px rgba(7, 27, 75, .85);
+/* Hover: grow slightly and stop pulsing */
+.hotspot:hover {
+    transform: translate(-50%, -50%) scale(1.2);
+    box-shadow: 0 2px 8px #0006;
     animation: none
 }
 
+/* Focus (after click or keyboard): thin ring, no pulse; pulsing resumes on blur.
+   !important overrides the global button:focus-visible rule. */
+.hotspot:focus,
 .hotspot:focus-visible {
-    outline: 3px solid #fff;
-    box-shadow: 0 0 0 6px var(--navy)
+    outline: 2px solid var(--navy) !important;
+    outline-offset: 1px !important;
+    box-shadow: 0 2px 8px #0006 !important;
+    animation: none
 }
 
 .hotspot::after {
@@ -542,7 +549,7 @@ p {
 
 @keyframes hotspot-pulse {
     0%, 100% { box-shadow: 0 2px 8px #0006, 0 0 0 0 rgba(7, 27, 75, .65) }
-    50% { box-shadow: 0 2px 8px #0006, 0 0 0 8px rgba(7, 27, 75, .12) }
+    50% { box-shadow: 0 2px 8px #0006, 0 0 0 6px rgba(7, 27, 75, .12) }
 }
 
 .maya-dialog {
