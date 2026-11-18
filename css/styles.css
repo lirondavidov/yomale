@@ -1462,12 +1462,17 @@ blockquote {
 .noam-route .station-button[aria-current="step"] .station-marker { background: var(--noam-orange); color: var(--navy); box-shadow: 0 0 0 4px #fff3d8; }
 .noam-route .station-node:has(.station-button[aria-current="step"]) .station-title { color: var(--yellow); }
 .noam-route #stationContent { padding: 1.25rem; border: 0; border-radius: var(--radius); background: #fff3d8; }
-.station-content-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .85fr); gap: 1.5rem; align-items: center; direction: rtl; }
-.station-content-copy { min-width: 0; }
-.station-content-image { display: block; width: 100%; max-height: 18rem; object-fit: contain; border: 3px solid #fff; border-radius: 1rem; }
+.station-content-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .85fr); grid-template-areas: "copy image" "actions image"; gap: 0 1.5rem; align-items: center; direction: rtl; }
+.station-content-copy { grid-area: copy; align-self: end; min-width: 0; }
+.station-content-actions { grid-area: actions; align-self: start; margin-top: 1rem; }
+@media (min-width: 768px) {
+    .station-content-layout:not(:has(.station-content-actions)) { grid-template-areas: "copy image"; }
+    .station-content-layout:not(:has(.station-content-actions)) .station-content-copy { align-self: center; }
+}
+.station-content-image { grid-area: image; display: block; width: 100%; max-height: 18rem; object-fit: contain; border: 3px solid #fff; border-radius: 1rem; }
 .station-subchoices { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .noam-route .subchoice[aria-pressed="true"] { border-color: var(--yellow); background: #fff3d8; color: var(--navy); }
-.noam-route .station-content-copy .feedback { background: transparent; padding: .25rem 0; }
+.noam-route .station-content-copy .feedback, .noam-route .station-content-actions .feedback { background: transparent; padding: .25rem 0; }
 /* "Next station" button: orange outline + white fill, orange fill on hover (navy text for WCAG contrast), grey when disabled */
 .noam-route #nextStation.btn-primary {
     --bs-btn-color: var(--navy);
@@ -1485,4 +1490,4 @@ blockquote {
     --bs-btn-disabled-opacity: 1;
     border-width: 2px;
 }
-@media (max-width: 767.98px) { .station-content-layout { grid-template-columns: 1fr; } .station-content-image { max-height: 14rem; } }
+@media (max-width: 767.98px) { .station-content-layout { grid-template-columns: 1fr; grid-template-areas: "copy" "image" "actions"; row-gap: 1.5rem; } .station-content-copy, .station-content-actions { align-self: auto; } .station-content-actions { margin-top: 0; } .station-content-image { max-height: 14rem; } }
