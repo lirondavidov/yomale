@@ -383,6 +383,7 @@ p {
 }
 
 .lesson-intro-copy p {
+    max-width: none;
     margin: 0
 }
 
