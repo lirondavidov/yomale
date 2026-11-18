@@ -169,6 +169,10 @@ p {
     background: var(--cream)
 }
 
+.assessment-section {
+    background: #e8edfa
+}
+
 .hero {
     background: linear-gradient(120deg, #fff4e7 0%, #ffe8f0 55%, #e5f5f6 100%);
     overflow: hidden
@@ -993,8 +997,14 @@ p {
 
 .case-box {
     padding: 1.5rem;
+    margin-bottom: 1.5rem;
     border-radius: 1rem;
-    background: var(--pale-pink)
+    background: rgba(231, 236, 248, 0.4);
+}
+
+.case-box blockquote {
+    padding-right: 0;
+    border-right: 0
 }
 
 blockquote {
@@ -1039,7 +1049,6 @@ blockquote {
 
 /* Part D assessment form */
 .assessment-name-field { margin-bottom: 1.5rem; }
-.assessment-instructions { padding: 1rem; border-radius: .75rem; background: var(--cream); }
 .assessment-question { margin: 2rem 0; padding: 0; border: 0; }
 .assessment-question > legend { width: 100%; margin-bottom: 1rem; color: var(--navy); font-size: 1.35rem; font-weight: 700; }
 .assessment-options { border: 0; padding: 0; margin: 0; }

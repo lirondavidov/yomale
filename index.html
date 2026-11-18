@@ -96,13 +96,12 @@
       </div>
     </section>
 
-    <section class="section-pad section-tint" id="assessment" aria-labelledby="assessment-title">
+    <section class="section-pad assessment-section" id="assessment" aria-labelledby="assessment-title">
       <div class="container narrow-container">
         <div class="section-heading"><h2 id="assessment-title">הערכה מסכמת – מתאימים פעילות לקבוצה</h2><p>קראו את המקרה וענו על שלוש השאלות. אפשר למלא אותן בכל סדר ולתקן לפני השליחה.</p></div>
         <form id="assessmentForm" class="assessment-card" novalidate>
+          <div class="case-box" id="assessmentCase"><h3>מקרה חדש – מה הייתם עושים?</h3><p>במהלך פעילות קבוצתית להרכבת תמונה מכרטיסיות נייר, המדריך מניח על השולחן את כל הכרטיסיות שהוכנו מראש.</p><p>איתי, אחד המשתתפים בקבוצה, מסתכל על הכרטיסיות ומנסה למצוא את החלק המתאים לתמונה. לאחר כמה ניסיונות הוא מתקשה לבחור, מתחיל להזיז את הכרטיסיות ואומר:</p><blockquote>"יש כאן יותר מדי כרטיסיות, אני לא מצליח למצוא את מה שאני מחפש!”</blockquote><p class="mb-0">המדריך רוצה לעזור לאיתי להשתתף בפעילות, אבל לא בטוח כיצד כדאי להתאים אותה.</p></div>
           <div class="assessment-name-field"><label for="instructorName" class="form-label">שם המדריך/ה</label><input id="instructorName" class="form-control" type="text" autocomplete="name" maxlength="100" placeholder="הזינו שם מלא" aria-describedby="nameError" required><p class="field-error" id="nameError" aria-live="polite"></p></div>
-          <div class="case-box" id="assessmentCase"><h3>מקרה חדש – מה הייתם עושים?</h3><p>במהלך פעילות קבוצתית להרכבת תמונה מכרטיסיות נייר, המדריך מניח על השולחן את כל הכרטיסיות שהוכנו מראש.</p><p>איתי, אחד המשתתפים בקבוצה, מסתכל על הכרטיסיות ומנסה למצוא את החלק המתאים לתמונה. לאחר כמה ניסיונות הוא מתקשה לבחור, מתחיל להזיז את הכרטיסיות ואומר:</p><blockquote>„יש כאן יותר מדי כרטיסיות, אני לא מצליח למצוא את מה שאני מחפש!”</blockquote><p class="mb-0">המדריך רוצה לעזור לאיתי להשתתף בפעילות, אבל לא בטוח כיצד כדאי להתאים אותה.</p></div>
-          <p class="assessment-instructions">ענו על שלוש השאלות הבאות. תוכלו לשנות את הבחירות ואת סדר הפעולות לפני שליחת הטופס.</p>
           <div id="assessmentQuestions"></div>
           <p class="field-error" id="formError" role="alert"></p>
           <button type="submit" class="btn btn-primary btn-lg" id="submitAssessment">שליחת הטופס</button>
