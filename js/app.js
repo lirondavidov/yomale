@@ -112,6 +112,6 @@ window.addEventListener('scrollend',()=>{if(pendingNavigationSection){pendingNav
 window.addEventListener('resize',scheduleNavigationUpdate,{passive:true});
 window.addEventListener('hashchange',scheduleNavigationUpdate);
 window.addEventListener('load',scheduleNavigationUpdate,{once:true});
-navigationLinks.forEach(link=>link.addEventListener('click',()=>{pendingNavigationSection=document.querySelector(link.getAttribute('href'));setActiveNavigation(pendingNavigationSection);const menu=document.querySelector('#mainNav');if(menu.classList.contains('show')&&window.bootstrap?.Collapse)window.bootstrap.Collapse.getOrCreateInstance(menu).hide();scheduleNavigationUpdate()}));
+navigationLinks.forEach(link=>link.addEventListener('click',event=>{const href=link.getAttribute('href'),target=document.querySelector(href);pendingNavigationSection=target;setActiveNavigation(target);const menu=document.querySelector('#mainNav');if(target&&menu.classList.contains('show')&&window.bootstrap?.Collapse){event.preventDefault();menu.addEventListener('hidden.bs.collapse',()=>{history.pushState(null,'',href);target.scrollIntoView();scheduleNavigationUpdate()},{once:true});window.bootstrap.Collapse.getOrCreateInstance(menu).hide()}scheduleNavigationUpdate()}));
 scheduleNavigationUpdate();
 window.addEventListener('resize',resetRouteForViewportChange,{passive:true});
