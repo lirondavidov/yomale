@@ -822,7 +822,14 @@ p {
 }
 
 .quiz-dot.complete {
-    background: var(--navy)
+    background: var(--navy);
+    cursor: pointer
+}
+
+.quiz-dot:disabled {
+    background: #d8dce4;
+    cursor: not-allowed;
+    opacity: 1
 }
 
 .quiz-dot.current {
@@ -856,16 +863,12 @@ p {
     transition: background-color .16s ease, border-color .16s ease, color .16s ease
 }
 
-.quiz-option:hover:not(:has(input:checked)) {
-    border-color: #b7e3e8;
-    background: #edf4ff;
-    color: var(--navy)
+.option-stack:not(.quiz-answered) .quiz-option:hover:not(:has(input:checked)) {
+    background: #edf4ff
 }
 
-.quiz-answered .quiz-option:hover {
-    border-color: #c6ceda;
-    background: #fff;
-    color: var(--ink)
+.quiz-answered .quiz-option {
+    cursor: default
 }
 
 .quiz-answered .quiz-option.quiz-selected,
