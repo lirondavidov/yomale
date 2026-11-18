@@ -1115,6 +1115,8 @@ blockquote {
 .assessment-sort-slot > .sort-copy, .assessment-sort-slot > .sort-placeholder { grid-column: 1; grid-row: 1; min-width: 0; direction: rtl; text-align: right; }
 .assessment-sort-slot.is-empty { background: #f8fbfb; }
 .assessment-sort-slot > .sort-controls { grid-column: 1; grid-row: 2; justify-self: start; display: flex; flex-wrap: wrap; gap: .35rem; }
+.assessment-sort-slot { position: relative; }
+.assessment-sort-slot:not(:has(.sort-controls :focus-visible)) > .sort-controls { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .sort-controls button { flex: 0 0 auto; min-width: 2.25rem; min-height: 2.25rem; padding: .35rem .6rem; border: 1px solid #cbd3dd; border-radius: .5rem; color: var(--navy); background: #fff; }
 .sort-controls [data-sort-remove] { width: max-content; min-width: max-content; white-space: nowrap; }
 .assessment-drag-preview { z-index: 10000; pointer-events: none; opacity: 1 !important; background: #fff !important; box-shadow: 0 4px 12px rgba(7,27,75,.18); }
