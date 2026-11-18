@@ -126,7 +126,7 @@ p {
     position: relative;
     display: inline-block;
     width: 150px;
-    height: 60px;
+    height: 65px;
     overflow: hidden;
     vertical-align: middle
 }
@@ -1110,6 +1110,7 @@ blockquote {
 
     .people-card-grid .person-card {
         width: min(100%, 30rem);
+        aspect-ratio: auto;
         margin-inline: auto;
     }
 
@@ -1174,6 +1175,18 @@ blockquote {
         right: calc(100% + .55rem);
         left: auto;
         text-align: right
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1499.98px) {
+    .people-card-grid > .row > [class*="col-"] {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+
+    .people-card-grid .person-card {
+        width: 100%;
+        aspect-ratio: auto;
     }
 }
 
