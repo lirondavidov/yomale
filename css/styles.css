@@ -1927,16 +1927,6 @@ blockquote {
     --lift-y: 32px
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .ori-piece, .puzzle-hit-area, .hotspot, .hotspot::after {
-        transition: none
-    }
-
-    .hotspot {
-        animation: none
-    }
-}
-
 /* Noam participation route */
 .noam-route .station-route-progress {
     stroke: #fff3d8;
