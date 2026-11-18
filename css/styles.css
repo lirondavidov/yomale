@@ -91,7 +91,7 @@ p {
     right: 1rem;
     z-index: 2000;
     padding: .75rem 1rem;
-    background: #fff;
+    background: var(--white);
     color: var(--navy);
     border: 3px solid var(--navy);
     border-radius: .5rem
@@ -105,7 +105,7 @@ p {
     position: sticky;
     top: 0;
     z-index: 1000;
-    background: #fff;
+    background: var(--white);
     border-bottom: 1px solid #e7eaf0
 }
 
@@ -178,7 +178,7 @@ p {
 }
 
 .hero {
-    background: linear-gradient(120deg, #fff4e7 0%, #ffe8f0 55%, #e5f5f6 100%);
+    background: linear-gradient(120deg, #fff4e7 0%, var(--pale-pink) 55%, #e5f5f6 100%);
     overflow: hidden
 }
 
@@ -214,7 +214,7 @@ p {
     --bs-btn-active-bg: #b82454;
     --bs-btn-active-border-color: #b82454;
     --bs-btn-color: #160b14;
-    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-color: var(--white);
     --bs-btn-font-size: 1.2rem;
     border-radius: 999px;
     padding: .7rem 1.5rem
@@ -225,7 +225,7 @@ p {
     --bs-btn-border-color: var(--navy);
     --bs-btn-hover-bg: var(--navy);
     --bs-btn-hover-border-color: var(--navy);
-    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-color: var(--white);
     border-radius: 999px
 }
 
@@ -437,7 +437,7 @@ p {
 }
 
 .person-card-2 .person-back {
-    --person-accent: #f5b91d;
+    --person-accent: var(--noam-orange);
     background: #fff6e4
 }
 
@@ -467,7 +467,7 @@ p {
     width: 100%;
     margin: 0;
     padding: clamp(.8rem,4cqi,1.5rem);
-    background: #fff;
+    background: var(--white);
     border-radius: 1.1rem;
     text-align: right;
     font-size: clamp(1rem,4cqi,1.4rem);
@@ -505,7 +505,7 @@ p {
 .lesson-card {
     padding: clamp(1.25rem, 4vw, 2.5rem);
     margin: 2rem 0;
-    background: #fff;
+    background: var(--white);
     border-radius: var(--radius);
     box-shadow: var(--shadow)
 }
@@ -571,7 +571,7 @@ p {
 }
 
 .lesson-quote-noam {
-    color: #f5b91d
+    color: var(--noam-orange)
 }
 
 .lesson-intro-copy {
@@ -613,11 +613,11 @@ p {
 
 #oriContent[data-principle="0"] {
     --principle-dark: #f24486;
-    --principle-fill: #ffe8f0
+    --principle-fill: var(--pale-pink)
 }
 
 #oriContent[data-principle="1"] {
-    --principle-dark: #f5b91d;
+    --principle-dark: var(--noam-orange);
     --principle-fill: #fff3d8
 }
 
@@ -637,7 +637,7 @@ p {
 
 .example-box {
     padding: 1rem;
-    background: #fff;
+    background: var(--white);
     border-radius: .75rem
 }
 
@@ -680,10 +680,10 @@ p {
     --hotspot-size: clamp(1.35rem, 3.4%, 2rem);
     width: var(--hotspot-size);
     aspect-ratio: 1;
-    border: 2px solid #fff;
+    border: 2px solid var(--white);
     border-radius: 50%;
     background: var(--navy);
-    color: #fff;
+    color: var(--white);
     font-family: AlmoniZar;
     font-size: 1rem;
     box-shadow: 0 2px 8px #0006, 0 0 0 0 rgba(7, 27, 75, .3);
@@ -889,7 +889,7 @@ p {
 }
 
 .station-route-progress {
-    stroke: #f5b91d
+    stroke: var(--noam-orange)
 }
 
 .station-list {
@@ -955,8 +955,8 @@ p {
 
 .station-node-open .station-marker,
 .station-node-complete .station-marker {
-    background: #f5b91d;
-    color: #fff
+    background: var(--noam-orange);
+    color: var(--white)
 }
 
 .station-button[aria-current=step] .station-marker {
@@ -982,7 +982,7 @@ p {
 .subchoice {
     border: 2px solid var(--teal);
     border-radius: .8rem;
-    background: #fff;
+    background: var(--white);
     padding: .7rem;
     color: var(--navy)
 }
@@ -992,7 +992,7 @@ p {
 }
 
 .quiz-card, .assessment-card {
-    background: #fff;
+    background: var(--white);
     border-radius: var(--radius);
     padding: clamp(1.2rem, 4vw, 2.5rem);
     box-shadow: var(--shadow)
@@ -1041,7 +1041,7 @@ p {
 }
 
 .quiz-dot:focus-visible {
-    outline: 3px solid #2aa7b5;
+    outline: 3px solid var(--teal);
     outline-offset: 4px
 }
 
@@ -1058,7 +1058,7 @@ p {
     padding: 1rem;
     border: 2px solid #c6ceda;
     border-radius: .85rem;
-    background: #fff;
+    background: var(--white);
     cursor: pointer;
     transition: background-color .16s ease, border-color .16s ease, color .16s ease
 }
@@ -1126,7 +1126,7 @@ p {
 .quiz-controls .btn,
 #submitAssessment {
     border-color: var(--navy);
-    background: #fff;
+    background: var(--white);
     color: var(--navy);
 }
 
@@ -1134,7 +1134,7 @@ p {
 #submitAssessment:hover:not(:disabled) {
     border-color: var(--navy);
     background: var(--navy);
-    color: #fff;
+    color: var(--white);
 }
 
 .quiz-controls .btn:disabled,
@@ -1147,7 +1147,7 @@ p {
 
 .quiz-controls .btn:focus-visible,
 #submitAssessment:focus-visible {
-    outline: 3px solid #2aa7b5;
+    outline: 3px solid var(--teal);
     outline-offset: 3px;
 }
 
@@ -1305,7 +1305,7 @@ blockquote {
     border: 1px solid #e2e7ee;
     border-radius: .8rem;
     color: var(--navy);
-    background: #fff;
+    background: var(--white);
     box-shadow: 0 2px 5px rgba(7,27,75,.08);
     direction: ltr;
     text-align: right;
@@ -1367,7 +1367,7 @@ blockquote {
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    color: #fff;
+    color: var(--white);
     background: var(--navy);
     font-weight: 700;
 }
@@ -1413,7 +1413,7 @@ blockquote {
     border: 1px solid #cbd3dd;
     border-radius: .5rem;
     color: var(--navy);
-    background: #fff;
+    background: var(--white);
 }
 
 .sort-controls [data-sort-remove] {
@@ -1426,7 +1426,7 @@ blockquote {
     z-index: 10000;
     pointer-events: none;
     opacity: 1 !important;
-    background: #fff !important;
+    background: var(--white) !important;
     box-shadow: 0 4px 12px rgba(7,27,75,.18);
 }
 
@@ -1510,7 +1510,7 @@ blockquote {
 .site-footer {
     padding: 2rem 0;
     background: var(--navy);
-    color: #fff;
+    color: var(--white);
     text-align: center
 }
 
@@ -1707,7 +1707,7 @@ blockquote {
 }
 
 .ori-piece {
-    --piece-fill: #ffe8f0;
+    --piece-fill: var(--pale-pink);
     --piece-hover: #ffd8e5;
     transform-box: fill-box;
     transform-origin: center;
@@ -1734,7 +1734,7 @@ blockquote {
 }
 
 .ori-piece.piece-1 {
-    --piece-fill: #ffe8f0;
+    --piece-fill: var(--pale-pink);
     --piece-hover: #ffd8e5;
     --lift-x: 32px;
     --lift-y: -32px
@@ -1884,7 +1884,7 @@ blockquote {
     width: 100%;
     max-height: 18rem;
     object-fit: contain;
-    border: 3px solid #fff;
+    border: 3px solid var(--white);
     border-radius: 1rem;
 }
 
