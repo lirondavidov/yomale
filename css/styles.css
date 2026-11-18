@@ -48,7 +48,7 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem
+    scroll-padding-top: 5.75rem
 }
 
 body {
@@ -165,6 +165,10 @@ p {
 
 .section-pad {
     padding: clamp(3.5rem, 8vw, 7rem) 0
+}
+
+.section-pad:not(.hero) {
+    padding-top: clamp(1.75rem, 3.5vw, 3rem)
 }
 
 .section-tint {
