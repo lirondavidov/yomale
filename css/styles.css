@@ -1450,7 +1450,7 @@ blockquote {
 /* Noam participation route */
 .noam-route .station-route-progress { stroke: #fff3d8; }
 .noam-route .station-node-complete .station-marker { background: #fff3d8; color: var(--navy); }
-.noam-route .station-button[aria-current="step"] .station-marker { background: var(--yellow); color: #fff; box-shadow: 0 0 0 4px #fff3d8; }
+.noam-route .station-button[aria-current="step"] .station-marker { background: var(--yellow); color: var(--navy); box-shadow: 0 0 0 4px #fff3d8; }
 .noam-route .station-node:has(.station-button[aria-current="step"]) .station-title { color: var(--yellow); }
 .noam-route #stationContent { padding: 1.25rem; border: 0; border-radius: var(--radius); background: #fff3d8; }
 .station-content-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .85fr); gap: 1.5rem; align-items: center; direction: rtl; }
