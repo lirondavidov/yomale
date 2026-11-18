@@ -1459,4 +1459,21 @@ blockquote {
 .station-subchoices { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .noam-route .subchoice[aria-pressed="true"] { border-color: var(--yellow); background: #fff3d8; color: var(--navy); }
 .noam-route .station-content-copy .feedback { background: transparent; padding: .25rem 0; }
+/* "Next station" button: orange outline + white fill, orange fill on hover (navy text for WCAG contrast), grey when disabled */
+.noam-route #nextStation.btn-primary {
+    --bs-btn-color: var(--navy);
+    --bs-btn-bg: var(--white);
+    --bs-btn-border-color: var(--yellow);
+    --bs-btn-hover-color: var(--navy);
+    --bs-btn-hover-bg: var(--yellow);
+    --bs-btn-hover-border-color: var(--yellow);
+    --bs-btn-active-color: var(--navy);
+    --bs-btn-active-bg: var(--yellow);
+    --bs-btn-active-border-color: var(--yellow);
+    --bs-btn-disabled-color: #6b7280;
+    --bs-btn-disabled-bg: #e5e7eb;
+    --bs-btn-disabled-border-color: #d1d5db;
+    --bs-btn-disabled-opacity: 1;
+    border-width: 2px;
+}
 @media (max-width: 767.98px) { .station-content-layout { grid-template-columns: 1fr; } .station-content-image { max-height: 14rem; } }
