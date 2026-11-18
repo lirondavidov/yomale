@@ -29,6 +29,7 @@
 :root {
     --pink: #ff4580;
     --yellow: #f0ab1e;
+    --noam-orange: #f5b91d;
     --teal: #2aa7b5;
     --navy: #071b4b;
     --white: #fff;
@@ -1457,8 +1458,8 @@ blockquote {
 }
 /* Noam participation route */
 .noam-route .station-route-progress { stroke: #fff3d8; }
-.noam-route .station-node-complete .station-marker { background: #fff3d8; color: var(--navy); }
-.noam-route .station-button[aria-current="step"] .station-marker { background: var(--yellow); color: var(--navy); box-shadow: 0 0 0 4px #fff3d8; }
+.noam-route .station-node-complete .station-marker, .noam-route .station-node-open .station-marker { background: #fff3d8; color: var(--navy); }
+.noam-route .station-button[aria-current="step"] .station-marker { background: var(--noam-orange); color: var(--navy); box-shadow: 0 0 0 4px #fff3d8; }
 .noam-route .station-node:has(.station-button[aria-current="step"]) .station-title { color: var(--yellow); }
 .noam-route #stationContent { padding: 1.25rem; border: 0; border-radius: var(--radius); background: #fff3d8; }
 .station-content-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .85fr); gap: 1.5rem; align-items: center; direction: rtl; }
@@ -1471,13 +1472,13 @@ blockquote {
 .noam-route #nextStation.btn-primary {
     --bs-btn-color: var(--navy);
     --bs-btn-bg: var(--white);
-    --bs-btn-border-color: var(--yellow);
+    --bs-btn-border-color: var(--noam-orange);
     --bs-btn-hover-color: var(--navy);
-    --bs-btn-hover-bg: var(--yellow);
-    --bs-btn-hover-border-color: var(--yellow);
+    --bs-btn-hover-bg: var(--noam-orange);
+    --bs-btn-hover-border-color: var(--noam-orange);
     --bs-btn-active-color: var(--navy);
-    --bs-btn-active-bg: var(--yellow);
-    --bs-btn-active-border-color: var(--yellow);
+    --bs-btn-active-bg: var(--noam-orange);
+    --bs-btn-active-border-color: var(--noam-orange);
     --bs-btn-disabled-color: #6b7280;
     --bs-btn-disabled-bg: #e5e7eb;
     --bs-btn-disabled-border-color: #d1d5db;
