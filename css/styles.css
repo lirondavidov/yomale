@@ -567,6 +567,7 @@ p {
 
 .maya-dialog h4 {
     margin: .25rem 0 1rem;
+    padding-inline-start: 2.75rem;
     font-size: clamp(1.5rem, 4vw, 2rem)
 }
 
@@ -1218,9 +1219,14 @@ blockquote {
         position: sticky;
         top: 0;
         z-index: 1;
-        margin-inline-start: auto;
+        margin-inline-start: 0;
+        margin-inline-end: auto;
         margin-bottom: .75rem;
         background: var(--white);
+    }
+
+    .maya-dialog h4 {
+        padding-inline-start: 0;
     }
 
     #mayaDialogContent {
