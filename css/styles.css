@@ -638,6 +638,31 @@ p {
     top: 60%
 }
 
+/* Labels near the illustration edges open inward so they are not clipped */
+.hs-1::after {
+    right: auto;
+    left: 0;
+    transform: none
+}
+
+.hs-2::after, .hs-4::after {
+    right: 0;
+    transform: none
+}
+
+@media (max-width: 575.98px) {
+    /* Top hotspots: show the label below the dot so it is not clipped at the top */
+    .hs-1::after, .hs-2::after {
+        top: calc(100% + .5rem);
+        bottom: auto
+    }
+
+    .hotspot::after {
+        max-width: min(13rem, 62vw);
+        font-size: .9rem
+    }
+}
+
 .path-layout.noam-route {
     grid-template-columns: 1fr;
     gap: 1.5rem
