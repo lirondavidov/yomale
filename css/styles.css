@@ -491,7 +491,8 @@ p {
 .hotspot {
     position: absolute;
     z-index: 2;
-    width: clamp(1.35rem, 3.4%, 2rem);
+    --hotspot-size: clamp(1.35rem, 3.4%, 2rem);
+    width: var(--hotspot-size);
     aspect-ratio: 1;
     border: 2px solid #fff;
     border-radius: 50%;
@@ -502,13 +503,13 @@ p {
     box-shadow: 0 2px 8px #0006, 0 0 0 0 rgba(7, 27, 75, .3);
     transform: translate(-50%, -50%);
     cursor: pointer;
-    transition: transform .18s ease;
+    transition: width .18s ease;
     animation: hotspot-pulse 2.8s ease-in-out infinite
 }
 
-/* Hover: grow slightly and stop pulsing */
+/* Hover: only the dot grows (width, not scale, so the label keeps its size) and stops pulsing */
 .hotspot:hover {
-    transform: translate(-50%, -50%) scale(1.2);
+    width: calc(var(--hotspot-size) * 1.2);
     box-shadow: 0 2px 8px #0006;
     animation: none
 }
