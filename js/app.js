@@ -849,12 +849,13 @@ document.querySelector('#assessmentForm').addEventListener('submit', event => {
   }
   if (!valid) {
     errorForm.textContent = 'לא ניתן לשלוח את הטופס. יש להשלים את השדות המסומנים.';
-    /* Move focus to the first invalid input or ordering control, or to the invalid fieldset itself, so keyboard and screen-reader users land on the error. */
-    (
-      document.querySelector(
-        '.is-invalid input, .is-invalid [data-sort-add], .is-invalid [data-sort-move]'
-      ) || document.querySelector('.is-invalid')
-    )?.focus();
+    /* Move focus to the first invalid field in page order: the field itself (the name input),
+       or the first enabled control inside the invalid question; the fieldset is the last fallback. */
+    const firstInvalid = document.querySelector('#assessmentForm .is-invalid');
+    const focusTarget = firstInvalid?.matches('input, button, select, textarea')
+      ? firstInvalid
+      : firstInvalid?.querySelector('input:not([disabled]), button:not([disabled])') || firstInvalid;
+    focusTarget?.focus();
     return;
   }
   errorForm.textContent = '';
