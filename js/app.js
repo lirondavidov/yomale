@@ -821,8 +821,14 @@ document.querySelector('#assessmentForm').addEventListener('submit', event => {
   document
     .querySelectorAll('.is-invalid')
     .forEach(element => element.classList.remove('is-invalid'));
-  if (!name) {
-    errorName.textContent = nameInput.value ? 'יש להזין שם תקין.' : 'יש להזין שם לפני שליחת הטופס.';
+  /* A valid name has at least two Hebrew or English letters (digits, spaces and hyphens may appear) and at most 100 characters. */
+  const nameLetterCount = (name.match(/[A-Za-zא-ת]/g) || []).length;
+  if (!name || nameLetterCount < 2 || name.length > 100) {
+    errorName.textContent = !nameInput.value
+      ? 'יש להזין שם לפני שליחת הטופס.'
+      : name.length > 100
+        ? 'השם יכול להכיל עד 100 תווים.'
+        : 'יש להזין שם תקין: לפחות שתי אותיות בעברית או באנגלית.';
     nameInput.classList.add('is-invalid');
     nameInput.setAttribute('aria-invalid', 'true');
     valid = false;
