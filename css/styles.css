@@ -1,3 +1,4 @@
+/* ========== Fonts ========== */
 @font-face {
     font-family: Almoni;
     src: url('../almoni/almoni-regular-aaa.otf') format('opentype');
@@ -26,6 +27,7 @@
     font-display: swap
 }
 
+/* ========== Design tokens (CSS variables) ========== */
 :root {
     --pink: #ff4580;
     --yellow: #f0ab1e;
@@ -44,6 +46,7 @@
     box-sizing: border-box
 }
 
+/* ========== Base elements & typography ========== */
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 5.75rem
@@ -85,6 +88,7 @@ p {
     max-width: 70ch
 }
 
+/* ========== Skip link ========== */
 .skip-link {
     position: absolute;
     top: -100px;
@@ -101,6 +105,7 @@ p {
     top: .5rem
 }
 
+/* ========== Header & navigation ========== */
 .site-header {
     position: sticky;
     top: 0;
@@ -161,6 +166,7 @@ p {
     border: 2px solid var(--navy)
 }
 
+/* ========== Section spacing & backgrounds ========== */
 .section-pad {
     padding: clamp(3.5rem, 8vw, 7rem) 0
 }
@@ -177,6 +183,7 @@ p {
     background: #e8edfa
 }
 
+/* ========== Hero ========== */
 .hero {
     background: linear-gradient(120deg, #fff4e7 0%, var(--pale-pink) 55%, #e5f5f6 100%);
     overflow: hidden
@@ -206,6 +213,7 @@ p {
     letter-spacing: .02em
 }
 
+/* ========== Buttons & global focus ring ========== */
 .btn-primary {
     --bs-btn-bg: var(--pink);
     --bs-btn-border-color: var(--pink);
@@ -235,6 +243,7 @@ p {
     box-shadow: none !important
 }
 
+/* ========== Hero puzzle art ========== */
 .hero-art {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -271,6 +280,7 @@ p {
     background: #a9bde9
 }
 
+/* ========== Section headings ========== */
 .section-heading {
     text-align: center;
     max-width: 850px;
@@ -286,6 +296,7 @@ p {
     margin-bottom: 1rem
 }
 
+/* ========== Meet the group - person flip cards ========== */
 .people-card-grid {
     padding-inline: clamp(1rem,4.5vw,6rem)
 }
@@ -502,6 +513,7 @@ p {
     outline-offset: 4px
 }
 
+/* ========== Learning units - shared intro (Ori, Maya, Noam) ========== */
 .lesson-card {
     padding: clamp(1.25rem, 4vw, 2.5rem);
     margin: 2rem 0;
@@ -588,6 +600,7 @@ p {
     margin: 0
 }
 
+/* ========== Ori - principle content panel ========== */
 .content-panel {
     background: var(--cream);
     border-right: 5px solid var(--teal);
@@ -641,6 +654,7 @@ p {
     border-radius: .75rem
 }
 
+/* ========== Two-column layouts (Maya room, Noam route) ========== */
 .room-layout, .path-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
@@ -648,6 +662,7 @@ p {
     align-items: stretch
 }
 
+/* ========== Maya - room, hotspots & info dialog ========== */
 .maya-room-layout {
     display: block;
     width: 100%;
@@ -850,6 +865,7 @@ p {
     }
 }
 
+/* ========== Noam - route track & stations ========== */
 .path-layout.noam-route {
     grid-template-columns: 1fr;
     gap: 1.5rem
@@ -987,6 +1003,7 @@ p {
     color: var(--navy)
 }
 
+/* ========== Practice quiz & shared answer options ========== */
 .narrow-container {
     max-width: 900px
 }
@@ -1151,6 +1168,7 @@ p {
     outline-offset: 3px;
 }
 
+/* ========== Form elements - labels, case box, errors & inputs ========== */
 .form-block legend, .form-label {
     font-family: AlmoniZar;
     font-size: 1.45rem;
@@ -1507,6 +1525,7 @@ blockquote {
     }
 }
 
+/* ========== Footer ========== */
 .site-footer {
     padding: 2rem 0;
     background: var(--navy);
@@ -1514,6 +1533,7 @@ blockquote {
     text-align: center
 }
 
+/* ========== Responsive - tablets & phones (max-width: 767.98px) ========== */
 @media (max-width: 767.98px) {
     .people-card-grid {
         padding-inline: 1rem;
@@ -1597,6 +1617,7 @@ blockquote {
     }
 }
 
+/* ========== Responsive - people cards on mid-size screens (min-width: 768px and max-width: 1499.98px) ========== */
 @media (min-width: 768px) and (max-width: 1499.98px) {
     .people-card-grid > .row > [class*="col-"] {
         flex: 0 0 33.333333%;
@@ -1609,6 +1630,7 @@ blockquote {
     }
 }
 
+/* ========== Responsive - Maya dialog on small phones (max-width: 575.98px) ========== */
 @media (max-width: 575.98px) {
     .maya-dialog {
         inset: 0;
@@ -1634,6 +1656,7 @@ blockquote {
     }
 }
 
+/* ========== Responsive - very small screens (max-width: 380px) ========== */
 @media (max-width: 380px) {
     body {
         font-size: 1.1rem
@@ -1652,6 +1675,7 @@ blockquote {
     }
 }
 
+/* ========== Responsive - Ori puzzle lift on small screens (max-width: 430px) ========== */
 @media (max-width: 430px) {
     .ori-piece.piece-1, .puzzle-hit-1 {
         --lift-x: 16px;
@@ -1674,6 +1698,7 @@ blockquote {
     }
 }
 
+/* ========== Reduced motion - global ========== */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         scroll-behavior: auto !important;
