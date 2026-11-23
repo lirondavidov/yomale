@@ -1,3 +1,5 @@
+/* ========== Content data ========== */
+/* Texts and image paths for the people cards, Ori, Maya, Noam and the practice quiz. */
 const people = [
   {
     name: 'אורי',
@@ -139,6 +141,8 @@ const quizQuestions = [
     no: 'זכרו שנועם מעוניין להשתתף, אך זקוק לזמן. כדאי להציע אפשרויות שונות ולתת לו לבחור.'
   }
 ];
+/* ========== Shared state ========== */
+/* Progress of the practice quiz and of Noam's route, kept in memory only (reset on page reload). */
 let quizIndex = 0;
 const quizAnswers = [null, null, null];
 let openedStation = 0;
@@ -147,6 +151,7 @@ let selectedParticipation = null;
 let routeAnimating = false;
 let routeTween = null;
 
+/* ========== Meet the group - flip cards ========== */
 function renderPeople() {
   document.querySelector('#peopleCards').innerHTML = people
     .map(
@@ -154,6 +159,7 @@ function renderPeople() {
         `<div class="col-md-4"><article class="person-card person-card-${i}"><div class="flip-card"><div class="flip-card-inner"><div class="flip-face person-front" id="personFront-${i}" aria-hidden="false"><div class="person-image-wrap" aria-hidden="true"><img class="person-image" src="${p.image}" alt="" loading="lazy"></div><h3>${p.name}</h3></div><div class="flip-face person-back" id="personDetail-${i}" aria-hidden="true" inert><h3>${p.name}</h3><blockquote class="person-quote">${p.quote}</blockquote><p class="person-detail"><strong>המאפיין המרכזי:</strong><br>${p.need}</p></div></div><button class="person-flip-button" type="button" aria-label="היפוך הכרטיס של ${p.name} כדי להכיר את המשתתף" aria-expanded="false" aria-controls="personDetail-${i}"></button></div></article></div>`
     )
     .join('');
+  /* Flipping also swaps which face assistive technology can reach: the hidden face gets aria-hidden and inert. */
   document.querySelectorAll('.person-flip-button').forEach((button, i) =>
     button.addEventListener('click', () => {
       const card = button.closest('.person-card');
@@ -176,8 +182,10 @@ function renderPeople() {
     })
   );
 }
+/* ========== Ori - instructions puzzle ========== */
 function renderPrinciples() {
   const wrap = document.querySelector('#oriPuzzle');
+  /* Each piece: i = principle index, x/y = position in the 440x440 viewBox, d = SVG outline of the piece. */
   const pieces = [
     {
       i: 1,
@@ -209,6 +217,7 @@ function renderPrinciples() {
     const b = e.target.closest('[data-principle]');
     if (b) showPrinciple(Number(b.dataset.principle));
   });
+  /* The SVG is aria-hidden and ignores pointer events; transparent buttons over it receive input and mirror their hover/focus state onto the matching piece. */
   const markPiece = (button, state) => {
     if (!button) return;
     wrap.querySelector(`[data-piece="${button.dataset.principle}"]`)?.classList.toggle(state, true);
@@ -245,6 +254,7 @@ function showPrinciple(i) {
   content.dataset.principle = i;
   content.innerHTML = `<h4>${p.title}</h4><p>${p.text}</p><div class="example-box"><strong>דוגמה מהפעילות:</strong><p class="mb-0">${p.example}</p></div>`;
 }
+/* ========== Maya - room hotspots and info dialog ========== */
 function renderMaya() {
   const dialog = document.querySelector('#mayaDialog');
   const content = document.querySelector('#mayaDialogContent');
@@ -255,19 +265,23 @@ function renderMaya() {
         .querySelectorAll('[data-hotspot]')
         .forEach(hotspot => hotspot.setAttribute('aria-pressed', String(hotspot === button)));
       content.innerHTML = `<h4 id="mayaDialogTitle">${item.title}</h4><p>${item.text}</p><div class="maya-example"><strong>דוגמאות מעשיות</strong><p>${item.examples}</p></div>`;
+      /* showModal() opens a native modal dialog. Escape-to-close, an inert background and returning focus to the hotspot are built-in browser behaviour, not code in this file. */
       if (!dialog.open) dialog.showModal();
     })
   );
   dialog.querySelector('.maya-dialog-close').addEventListener('click', () => dialog.close());
+  /* Clicks whose target is the dialog element itself (its backdrop or its padding outside the content) close the dialog. */
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
 }
+/* ========== Noam - participation route ========== */
 function routeSegments(svg) {
   return [...svg.querySelectorAll('.station-route-progress')].sort(
     (a, b) => Number(a.dataset.routeSegment) - Number(b.dataset.routeSegment)
   );
 }
+/* Places each station marker on the visible route: converts the start/end points of the route segments to pixels relative to .station-route-wrap and stores them as CSS variables. */
 function positionStations() {
   const wrap = document.querySelector('.station-route-wrap');
   const nodes = [...document.querySelectorAll('#stations .station-node')];
@@ -289,6 +303,7 @@ function positionStations() {
     node.style.setProperty('--station-y', `${point.y - bounds.top}px`);
   });
 }
+/* Instantly draws every route version: segments before stationIndex fully, the rest empty. Uses stroke-dash styles when GSAP or DrawSVGPlugin is not loaded. */
 function setRouteProgress(stationIndex) {
   document.querySelectorAll('.station-route').forEach(svg =>
     routeSegments(svg).forEach((path, i) => {
@@ -303,6 +318,7 @@ function setRouteProgress(stationIndex) {
     })
   );
 }
+/* Animates the next segment of the visible route with GSAP DrawSVGPlugin (1.2s, power2.inOut), then calls onComplete. With reduced motion, or without GSAP, DrawSVGPlugin or the segment, the route is drawn instantly instead. While routeAnimating is true, station clicks and the Next button are ignored. */
 function advanceRoute(nextStation, onComplete) {
   const svg = [...document.querySelectorAll('.station-route')].find(
     item => item.getClientRects().length
@@ -330,6 +346,7 @@ function advanceRoute(nextStation, onComplete) {
     }
   });
 }
+/* On resize: stop a running route animation (its onComplete does not run, so the next station stays locked), then recompute marker positions and redraw the route up to openedStation. */
 function resetRouteForViewportChange() {
   if (routeTween) {
     routeTween.kill();
@@ -355,6 +372,7 @@ function renderStations() {
       return `<li class="station-node ${locked ? 'station-node-locked' : completed ? 'station-node-complete' : 'station-node-open'}"><button type="button" class="station-button" data-station="${i}" aria-label="תחנה ${i + 1}: ${title}, ${state}" ${locked ? 'disabled' : ''} ${i === activeStation ? 'aria-current="step"' : ''}><span class="station-marker" aria-hidden="true">${i + 1}</span></button><span class="station-title">${title}</span></li>`;
     })
     .join('');
+  /* The station list is re-rendered after every unlock; the delegated click listener on the list is attached only once (data-listener-attached guard). */
   if (!list.dataset.listenerAttached) {
     list.addEventListener('click', e => {
       const b = e.target.closest('[data-station]');
@@ -402,6 +420,7 @@ function showStation() {
       if (nextButton) nextButton.disabled = false;
     })
   );
+  /* Next: on an already opened station, move forward and focus the new Next button (or the station button on the last station); on the newest station, animate the route and unlock the next one. */
   document.querySelector('#nextStation')?.addEventListener('click', () => {
     if (!routeAnimating && activeStation < openedStation) {
       activeStation++;
@@ -421,6 +440,7 @@ function showStation() {
     });
   });
 }
+/* ========== Practice quiz ========== */
 function renderQuiz() {
   const q = quizQuestions[quizIndex];
   const answered = quizAnswers[quizIndex] !== null;
@@ -464,6 +484,7 @@ function renderQuiz() {
       '<div class="feedback success"><h3>סיימתם את התרגול!</h3><p>התאמה טובה מתחילה בזיהוי הצורך ובהקשבה למשתתף.</p></div>';
   });
 }
+/* ========== Assessment - questions and state ========== */
 const assessmentItems = [
   {
     type: 'radio',
@@ -497,7 +518,9 @@ const assessmentItems = [
   }
 ];
 let assessmentOrder = [null, null, null, null];
+/* Order in which the action cards appear in the bank; the correct answer is 0,1,2,3. */
 const assessmentPoolOrder = [2, 3, 0, 1];
+/* ========== Assessment - form rendering and ordering question ========== */
 function renderAssessmentForm() {
   const root = document.querySelector('#assessmentQuestions');
   root.innerHTML = assessmentItems
@@ -509,6 +532,7 @@ function renderAssessmentForm() {
     .join('');
   renderAssessmentOrder();
 }
+/* Native drag and drop: builds the drag image from an off-screen clone of the card, removed on dragend. */
 function setAssessmentDragPreview(event, element) {
   const preview = element.cloneNode(true),
     rect = element.getBoundingClientRect();
@@ -527,6 +551,7 @@ function setAssessmentDragPreview(event, element) {
 }
 let assessmentPointerDrag = null;
 let assessmentPointerListenersReady = false;
+/* Pointer-based drag (mouse left button, touch, pen) for bank cards and filled slots: a floating clone follows the pointer and the card is dropped on the slot under the pointer on release. Card listeners are attached on every render; the document-level move/up/cancel listeners only once. */
 function initAssessmentPointerDrag() {
   const board = document.querySelector('.assessment-sort-board');
   if (!board) return;
@@ -585,6 +610,7 @@ function initAssessmentPointerDrag() {
     drag.preview.remove();
     if (!target) return;
     const destination = Number(target.dataset.slot);
+    /* From the bank: put the card in the target slot (a card already there returns to the bank). From a slot: swap the two slots. */
     if (drag.originSlot === null) assessmentOrder[destination] = drag.id;
     else if (destination !== drag.originSlot)
       [assessmentOrder[drag.originSlot], assessmentOrder[destination]] = [
@@ -617,6 +643,7 @@ function renderAssessmentOrder() {
         : `<button type="button" class="assessment-sort-source" draggable="true" data-action="${id}" aria-label="שבצו או גררו את הפעולה: ${assessmentItems[2].options[id]}"><span class="sort-source-copy">${assessmentItems[2].options[id]}</span><span class="drag-handle" aria-hidden="true">⠿</span></button>`
     )
     .join('');
+  /* All input methods update the same assessmentOrder array: native drag and drop, pointer drag, and keyboard-operable buttons (place, move up/down, return to the bank). */
   slots.querySelectorAll('.assessment-sort-slot').forEach(slot => {
     slot.addEventListener('dragstart', event => {
       const id = slot.dataset.action;
@@ -675,6 +702,7 @@ function renderAssessmentOrder() {
       setAssessmentDragPreview(event, source);
     });
     source.addEventListener('click', event => {
+      /* Click, Enter or Space places the card in the first empty slot (nothing happens when all slots are full). */
       const next = assessmentOrder.indexOf(null);
       if (next < 0) return;
       const id = Number(source.dataset.action);
@@ -695,6 +723,8 @@ function renderAssessmentOrder() {
   });
   initAssessmentPointerDrag();
 }
+/* ========== Assessment - scoring and result ========== */
+/* Q1: 1 point for the correct option. Q2: 0 if any wrong option is chosen, 1 for both correct options, 0.5 for one correct option only. Q3: 1 point for the exact order 0,1,2,3. */
 function assessmentScore() {
   const a1 = document.querySelector('[name="assessmentAnswer0"]:checked'),
     a2 = [...document.querySelectorAll('[name="assessmentAnswer1"]:checked')].map(input =>
@@ -775,6 +805,7 @@ function renderAssessmentResult() {
     document.querySelector('#instructorName').focus();
   });
 }
+/* ========== Assessment - submit and validation ========== */
 document.querySelector('#assessmentForm').addEventListener('submit', event => {
   event.preventDefault();
   const nameInput = document.querySelector('#instructorName'),
@@ -814,6 +845,7 @@ document.querySelector('#assessmentForm').addEventListener('submit', event => {
   }
   if (!valid) {
     errorForm.textContent = 'לא ניתן לשלוח את הטופס. יש להשלים את השדות המסומנים.';
+    /* Move focus to the first invalid input or ordering control, or to the invalid fieldset itself, so keyboard and screen-reader users land on the error. */
     (
       document.querySelector(
         '.is-invalid input, .is-invalid [data-sort-add], .is-invalid [data-sort-move]'
@@ -824,6 +856,8 @@ document.querySelector('#assessmentForm').addEventListener('submit', event => {
   errorForm.textContent = '';
   renderAssessmentResult();
 });
+/* ========== Initialization ========== */
+/* Render every interactive section once on load, in page order. */
 renderPeople();
 renderPrinciples();
 renderMaya();
@@ -831,6 +865,7 @@ renderStations();
 renderQuiz();
 renderAssessmentForm();
 
+/* ========== Active section in the navigation bar ========== */
 const navigationLinks = [...document.querySelectorAll('.navbar .nav-link')];
 const navigationSections = navigationLinks
   .map(link => document.querySelector(link.getAttribute('href')))
@@ -850,6 +885,7 @@ function setActiveNavigation(section) {
 let navigationUpdatePending = false;
 let pendingNavigationSection = null;
 let navigationScrollEndTimer;
+/* Highlights the nav link of the section under the sticky header (8px below it). After a nav click, that section stays highlighted until it is within 16px of that point or scrolling ends. At the bottom of the page the last section is highlighted. */
 function updateActiveNavigation() {
   navigationUpdatePending = false;
   const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
@@ -876,6 +912,7 @@ function updateActiveNavigation() {
       link.removeAttribute('aria-current');
     });
 }
+/* Runs updateActiveNavigation at most once per animation frame. */
 function scheduleNavigationUpdate() {
   if (navigationUpdatePending) return;
   navigationUpdatePending = true;
@@ -885,6 +922,7 @@ window.addEventListener(
   'scroll',
   () => {
     scheduleNavigationUpdate();
+    /* While a nav-click target is pending, clear it 300ms after the last scroll event (also works where the scrollend event is not supported). */
     if (pendingNavigationSection) {
       window.clearTimeout(navigationScrollEndTimer);
       navigationScrollEndTimer = window.setTimeout(() => {
@@ -915,6 +953,7 @@ navigationLinks.forEach(link =>
     pendingNavigationSection = target;
     setActiveNavigation(target);
     const menu = document.querySelector('#mainNav');
+    /* If the collapsed mobile menu is open, close it first and scroll only after it has finished closing (hidden.bs.collapse), so the section is not offset by the menu height. */
     if (target && menu.classList.contains('show') && window.bootstrap?.Collapse) {
       event.preventDefault();
       menu.addEventListener(
@@ -932,4 +971,5 @@ navigationLinks.forEach(link =>
   })
 );
 scheduleNavigationUpdate();
+/* On every resize, stop any running route animation and recompute the route (see resetRouteForViewportChange). */
 window.addEventListener('resize', resetRouteForViewportChange, { passive: true });
