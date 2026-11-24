@@ -404,7 +404,7 @@ function showStation() {
       ? `<button class="btn btn-primary" id="nextStation" ${activeStation === 2 && selectedParticipation === null ? 'disabled' : ''}>המשך לתחנה הבאה</button>`
       : `<div class="feedback success">כל הכבוד! התאמות קטנות יכולות לעזור לכל אחד להשתתף בדרך שנוחה לו.</div>`;
   document.querySelector('#stationContent').innerHTML =
-    `<div class="station-content-layout"><div class="station-content-copy"><h4>${title}</h4><p>${text}</p>${extra}</div><img class="station-content-image" src="${imageSrc}" alt="${imageAlt}" loading="lazy">${next ? `<div class="station-content-actions">${next}</div>` : ''}</div>`;
+    `<div class="station-content-layout"><div class="station-content-copy"><h4>${title}</h4><p>${text}</p>${extra}</div><img class="station-content-image" src="${imageSrc}" alt="${imageAlt}" width="1060" height="597" loading="lazy">${next ? `<div class="station-content-actions">${next}</div>` : ''}</div>`;
   document.querySelectorAll('[data-participation]').forEach(b =>
     b.addEventListener('click', () => {
       selectedParticipation = Number(b.dataset.participation);
