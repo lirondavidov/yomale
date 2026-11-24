@@ -199,7 +199,7 @@ p {
 
 .hero-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(230px, .8fr);
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 34vw, 480px);
     gap: 3rem;
     align-items: center
 }
@@ -251,41 +251,16 @@ p {
     box-shadow: none !important
 }
 
-/* ========== Hero puzzle art ========== */
+/* ========== Hero image ========== */
 .hero-art {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .5rem;
-    max-width: 340px;
-    justify-self: center;
-    transform: rotate(-5deg)
+    width: 100%;
+    justify-self: center
 }
 
-.puzzle-piece {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    border-radius: 1.5rem 2.5rem 1.5rem 2.5rem;
-    font-size: 3rem;
-    font-family: AlmoniZar;
-    color: var(--navy);
-    box-shadow: var(--shadow)
-}
-
-.piece-pink {
-    background: #ff8eae
-}
-
-.piece-yellow {
-    background: #ffd268
-}
-
-.piece-teal {
-    background: #80d3d9
-}
-
-.piece-blue {
-    background: #a9bde9
+.hero-art img {
+    display: block;
+    width: 100%;
+    height: auto
 }
 
 /* ========== Section headings ========== */
@@ -1544,6 +1519,25 @@ blockquote {
     text-align: center
 }
 
+/* ========== Responsive - hero uses the full width on tablets (min-width: 768px and max-width: 991.98px) ========== */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .hero .hero-inner {
+        max-width: none;
+        padding-inline: 1.5rem
+    }
+}
+
+/* ========== Responsive - hero image below the text on phones (max-width: 767.98px) ========== */
+@media (max-width: 767.98px) {
+    .hero-inner {
+        grid-template-columns: 1fr
+    }
+
+    .hero-art {
+        width: min(80vw, 420px)
+    }
+}
+
 /* ========== Responsive - tablets & phones (max-width: 767.98px) ========== */
 @media (max-width: 767.98px) {
     .people-card-grid {
@@ -1566,15 +1560,6 @@ blockquote {
         width: min(100%, 30rem);
         aspect-ratio: auto;
         margin-inline: auto;
-    }
-
-    .hero-inner {
-        grid-template-columns: 1fr
-    }
-
-    .hero-art {
-        grid-row: 1;
-        max-width: 220px
     }
 
     .room-layout, .path-layout {
