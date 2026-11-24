@@ -3,19 +3,19 @@
 const people = [
   {
     name: 'אורי',
-    image: 'images/ori-image-card.png',
+    image: 'images/ori-image-card.webp',
     quote: '„אני נעזר בהוראות קצרות. כשמסבירים לי הרבה דברים בבת אחת, קשה לי לזכור מה לעשות קודם.”',
     need: 'צורך בהוראות קצרות, ברורות ומדורגות.'
   },
   {
     name: 'מאיה',
-    image: 'images/maya-image-card.png',
+    image: 'images/maya-image-card.webp',
     quote: '„רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות.”',
     need: 'רגישות לרעש וצורך בסביבת פעילות מותאמת.'
   },
   {
     name: 'נועם',
-    image: 'images/noam-image-card.png',
+    image: 'images/noam-image-card.webp',
     quote: '„אני רוצה להצטרף בהדרגה. נעים לי קודם לראות מה עושים, ואז לבחור איך להשתתף.”',
     need: 'צורך בזמן הסתגלות ובאפשרויות השתתפות הדרגתיות.'
   }
@@ -90,16 +90,16 @@ const participation = [
   ['להניח', 'להניח כרטיסייה במקום המתאים בתמונה.']
 ];
 const participationImages = [
-  'images/noam-step-3-look.png',
-  'images/noam-step-3-to-sort.png',
-  'images/noam-step-3-choose.png',
-  'images/noam-step-3-put-down.png'
+  'images/noam-step-3-look.webp',
+  'images/noam-step-3-to-sort.webp',
+  'images/noam-step-3-choose.webp',
+  'images/noam-step-3-put-down.webp'
 ];
 const stationImages = [
-  'images/noam-step-1.png',
-  'images/noam-step-2.png',
+  'images/noam-step-1.webp',
+  'images/noam-step-2.webp',
   null,
-  'images/noam-step-4.png'
+  'images/noam-step-4.webp'
 ];
 const quizQuestions = [
   {
