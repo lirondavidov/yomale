@@ -27,6 +27,14 @@
     font-display: swap
 }
 
+/* Medium Almoni Tzar under its own name, so only the inactive station titles use it (other AlmoniZar text stays bold). */
+@font-face {
+    font-family: AlmoniZarMedium;
+    src: url('../almoni_zar/almoni-tzar-medium-aaa.otf') format('opentype');
+    font-weight: 500;
+    font-display: swap
+}
+
 /* ========== Design tokens (CSS variables) ========== */
 :root {
     --pink: #ff4580;
@@ -569,21 +577,24 @@ p {
     flex: 0 1 auto;
     min-width: 0;
     margin: 0;
-    color: #8d2850;
+    padding: .6rem 1rem;
+    border-radius: .8rem;
+    color: var(--navy);
     font-weight: 700;
     text-align: center
 }
 
+/* Each quote uses the soft background of the character's card; text stays navy for contrast. */
 .lesson-quote-ori {
-    color: #27b7bd
+    background: #e5f5f6
 }
 
 .lesson-quote-maya {
-    color: #f24486
+    background: var(--pale-pink)
 }
 
 .lesson-quote-noam {
-    color: var(--noam-orange)
+    background: #fff3d8
 }
 
 .lesson-intro-copy {
@@ -1871,8 +1882,15 @@ blockquote {
     box-shadow: 0 0 0 4px #fff3d8;
 }
 
+.noam-route .station-title {
+    font-family: AlmoniZarMedium, AlmoniZar, sans-serif;
+    font-weight: 500;
+}
+
 .noam-route .station-node:has(.station-button[aria-current="step"]) .station-title {
-    color: var(--yellow);
+    font-family: AlmoniZar, sans-serif;
+    font-weight: 700;
+    color: var(--navy);
 }
 
 .noam-route #stationContent {
