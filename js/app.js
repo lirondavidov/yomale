@@ -950,10 +950,10 @@ function setActiveNavigation(section) {
 let navigationUpdatePending = false;
 let pendingNavigationSection = null;
 let navigationScrollEndTimer;
-/* Highlights the nav link of the section under the sticky header (8px below it). After a nav click, that section stays highlighted until it is within 16px of that point or scrolling ends. At the bottom of the page the last section is highlighted. */
+/* Highlights the nav link of the section under the fixed navigation bar (8px below it). After a nav click, that section stays highlighted until it is within 16px of that point or scrolling ends. At the bottom of the page the last section is highlighted. */
 function updateActiveNavigation() {
   navigationUpdatePending = false;
-  const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
+  const headerBottom = document.querySelector('.site-header-bar').getBoundingClientRect().bottom;
   const marker = window.scrollY + headerBottom + 8;
   if (pendingNavigationSection) {
     const targetTop = pendingNavigationSection.getBoundingClientRect().top + window.scrollY;
@@ -1036,5 +1036,25 @@ navigationLinks.forEach(link =>
   })
 );
 scheduleNavigationUpdate();
+/* ========== Fixed navigation bar height ========== */
+/* Keeps --header-bar-height (space above the hero and anchor scroll offset) equal to the bar's real height, e.g. after a text-size change.
+   While the mobile menu is open or animating the value is left as is, so the open menu overlays the page instead of pushing it down.
+   This applies only while the hamburger button is shown: on desktop the menu is an inline row, even if Bootstrap still marks it as open. */
+const headerBar = document.querySelector('.site-header-bar'),
+  headerMenu = document.querySelector('#mainNav'),
+  headerToggler = headerBar.querySelector('.navbar-toggler');
+function syncHeaderBarHeight() {
+  if (
+    getComputedStyle(headerToggler).display !== 'none' &&
+    (headerMenu.classList.contains('show') || headerMenu.classList.contains('collapsing'))
+  )
+    return;
+  document.documentElement.style.setProperty(
+    '--header-bar-height',
+    `${headerBar.getBoundingClientRect().height}px`
+  );
+}
+new ResizeObserver(syncHeaderBarHeight).observe(headerBar);
+headerMenu.addEventListener('hidden.bs.collapse', syncHeaderBarHeight);
 /* On every resize, stop any running route animation and recompute the route (see resetRouteForViewportChange). */
 window.addEventListener('resize', resetRouteForViewportChange, { passive: true });

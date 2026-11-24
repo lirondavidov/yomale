@@ -47,6 +47,9 @@
     --pale-pink: #ffe8f0;
     --ink: #17233b;
     --radius: 1.25rem;
+    /* Height of the fixed navigation bar: space above the hero and anchor scroll offset.
+       js/app.js keeps it equal to the bar's real (collapsed) height. */
+    --header-bar-height: 5.75rem;
     --shadow: 0 12px 36px rgba(7, 27, 75, .09)
 }
 
@@ -57,7 +60,7 @@
 /* ========== Base elements & typography ========== */
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.75rem
+    scroll-padding-top: var(--header-bar-height)
 }
 
 body {
@@ -114,9 +117,16 @@ p {
 }
 
 /* ========== Header & navigation ========== */
+/* The header holds the navigation bar and the hero. The bar is fixed to the top of the screen,
+   so the header reserves its height above the hero. */
 .site-header {
-    position: sticky;
+    padding-top: var(--header-bar-height)
+}
+
+.site-header-bar {
+    position: fixed;
     top: 0;
+    inset-inline: 0;
     z-index: 1000;
     background: var(--white);
     border-bottom: 1px solid #e7eaf0
@@ -1592,6 +1602,16 @@ blockquote {
 
 .footer-credits {
     margin-bottom: .5rem
+}
+
+/* ========== Responsive - mobile menu below the fixed bar (max-width: 991.98px) ========== */
+/* The open menu overlays the page; on short screens it scrolls inside so every link stays reachable. */
+@media (max-width: 991.98px) {
+    .site-header-bar .navbar-collapse {
+        max-height: calc(100vh - var(--header-bar-height));
+        max-height: calc(100dvh - var(--header-bar-height));
+        overflow-y: auto
+    }
 }
 
 /* ========== Responsive - hero uses the full width on tablets (min-width: 768px and max-width: 991.98px) ========== */
