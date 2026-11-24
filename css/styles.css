@@ -135,7 +135,8 @@ p {
     color: var(--pink)
 }
 
-.navbar-brand .brand-logo-window {
+.navbar-brand .brand-logo-window,
+.footer-brand .brand-logo-window {
     position: relative;
     display: inline-block;
     width: 150px;
@@ -1519,6 +1520,60 @@ blockquote {
     text-align: center
 }
 
+.footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .25)
+}
+
+.footer-brand {
+    display: inline-block;
+    border-radius: .75rem
+}
+
+.footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+.footer-nav a {
+    color: var(--white);
+    text-underline-offset: .2em
+}
+
+.footer-nav a:hover {
+    color: var(--pale-pink)
+}
+
+/* White focus ring on the navy footer: the global blue ring is too low-contrast here,
+   so !important overrides the global a:focus-visible rule. */
+.footer-brand:focus-visible,
+.footer-nav a:focus-visible {
+    outline: 3px solid var(--white) !important;
+    outline-offset: 3px;
+    border-radius: .25rem
+}
+
+.footer-credits,
+.footer-copyright {
+    max-width: none;
+    margin: 0;
+    font-size: 1rem
+}
+
+.footer-credits {
+    margin-bottom: .5rem
+}
+
 /* ========== Responsive - hero uses the full width on tablets (min-width: 768px and max-width: 991.98px) ========== */
 @media (min-width: 768px) and (max-width: 991.98px) {
     .hero .hero-inner {
@@ -1542,6 +1597,12 @@ blockquote {
 @media (max-width: 767.98px) {
     .people-card-grid {
         padding-inline: 1rem;
+    }
+
+    .footer-top,
+    .footer-nav {
+        flex-direction: column;
+        justify-content: center
     }
 
     .people-card-grid > .row {
