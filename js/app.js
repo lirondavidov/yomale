@@ -515,6 +515,21 @@ const assessmentItems = [
       'להציג לאיתי מספר קטן יותר של כרטיסיות ולארגן אותן בצורה ברורה.',
       'לבדוק עם איתי אם השינוי עוזר לו ואם הוא מצליח לבחור כרטיסייה.'
     ]
+  },
+  {
+    type: 'classify',
+    title: '4. מה כבר ידוע ומה צריך לברר לפני שמחליטים?',
+    intro:
+      'סמנו לגבי כל משפט: האם המדריך כבר יודע זאת מהמקרה, או שעליו לברר זאת לפני שהוא בוחר התאמה?',
+    categories: ['ידוע מהמקרה', 'צריך לברר'],
+    /* answer is the index of the correct category: 0 = known from the case, 1 = needs checking. */
+    statements: [
+      { text: 'איתי יודע איך אמורה להיראות התמונה השלמה.', answer: 1 },
+      { text: 'איתי מתקשה למצוא כרטיסייה כשכל הכרטיסיות מונחות לפניו.', answer: 0 },
+      { text: 'איתי מעדיף לחפש לבד, ולא בזוג עם משתתף אחר.', answer: 1 },
+      { text: 'איתי אמר שהוא לא מוצא את מה שהוא מחפש.', answer: 0 },
+      { text: 'גם רעש או תנועה בחדר מקשים על איתי להתרכז.', answer: 1 }
+    ]
   }
 ];
 let assessmentOrder = [null, null, null, null];
@@ -525,6 +540,9 @@ function renderAssessmentForm() {
   const root = document.querySelector('#assessmentQuestions');
   root.innerHTML = assessmentItems
     .map((q, i) => {
+      /* Classification question: every statement is its own group of radio buttons, one per category. */
+      if (q.type === 'classify')
+        return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1"><legend>${q.title}</legend><p>${q.intro}</p>${q.statements.map((statement, s) => `<fieldset class="assessment-classify-item"><legend>${statement.text}</legend><div class="assessment-options assessment-classify-options">${q.categories.map((category, c) => `<label class="assessment-option"><input type="radio" name="assessmentAnswer${i}-${s}" value="${c}"><span>${category}</span></label>`).join('')}</div></fieldset>`).join('')}<p class="field-error" id="assessmentError${i}" aria-live="polite"></p></fieldset>`;
       if (q.type !== 'order')
         return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1"><legend>${q.title}</legend><div class="assessment-options">${q.options.map((option, n) => `<label class="assessment-option"><input type="${q.type === 'radio' ? 'radio' : 'checkbox'}" name="assessmentAnswer${i}" value="${n}"><span>${option}</span></label>`).join('')}</div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p></fieldset>`;
       return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1"><legend>${q.title}</legend><p>גררו את הפעולות וסדרו אותן לפי הרצף הנכון, מהפעולה הראשונה לאחרונה. אפשר גם לשבץ ולסדר באמצעות הכפתורים.</p><div class="assessment-sort-board"><div class="assessment-sort-bank" id="assessmentSortBank" aria-label="פעולות לסידור"></div><ol class="assessment-sort-list" id="assessmentSortSlots" aria-label="מקומות למיקום הפעולות לפי סדר ביצוע"></ol></div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p></fieldset>`;
@@ -724,12 +742,23 @@ function renderAssessmentOrder() {
   initAssessmentPointerDrag();
 }
 /* ========== Assessment - scoring and result ========== */
-/* Q1: 1 point for the correct option. Q2: 0 if any wrong option is chosen, 1 for both correct options, 0.5 for one correct option only. Q3: 1 point for the exact order 0,1,2,3. */
+/* Q4: the category chosen for each statement (null when unanswered) and the statements marked wrongly or left unanswered. */
+function assessmentClassifyResult() {
+  const item = assessmentItems[3],
+    choices = item.statements.map((statement, s) => {
+      const input = document.querySelector(`[name="assessmentAnswer3-${s}"]:checked`);
+      return input ? Number(input.value) : null;
+    }),
+    wrong = item.statements.filter((statement, s) => choices[s] !== statement.answer);
+  return { choices, wrong, correctCount: item.statements.length - wrong.length };
+}
+/* Q1: 1 point for the correct option. Q2: 0 if any wrong option is chosen, 1 for both correct options, 0.5 for one correct option only. Q3: 1 point for the exact order 0,1,2,3. Q4: 1 point for all five statements, 0.5 for three or four, 0 for two or fewer. */
 function assessmentScore() {
   const a1 = document.querySelector('[name="assessmentAnswer0"]:checked'),
     a2 = [...document.querySelectorAll('[name="assessmentAnswer1"]:checked')].map(input =>
       Number(input.value)
-    );
+    ),
+    a4 = assessmentClassifyResult().correctCount;
   return (
     (a1?.value === '1' ? 1 : 0) +
     (a2.some(value => [1, 3].includes(value))
@@ -737,7 +766,8 @@ function assessmentScore() {
       : a2.filter(value => [0, 2].includes(value)).length === 2
         ? 1
         : a2.length?.5:0) +
-    (assessmentOrder.join(',') === '0,1,2,3' ? 1 : 0)
+    (assessmentOrder.join(',') === '0,1,2,3' ? 1 : 0) +
+    (a4 === 5 ? 1 : a4 >= 3 ? 0.5 : 0)
   );
 }
 function assessmentFeedback() {
@@ -759,7 +789,14 @@ function assessmentFeedback() {
           : 'לא בדיוק. חשבו מה מקשה על איתי כרגע: ריבוי הכרטיסיות והקושי למצוא את הכרטיסייה המתאימה. כדאי לבחור פעולות שמפחיתות את העומס ומארגנות את החומרים בצורה ברורה, ולא כאלה שמשאירות את המצב כפי שהוא.',
     q3 = correctOrder
       ? 'נכון מאוד! התאמה טובה מתחילה בהתבוננות ובהבנת הקושי, ממשיכה בבירור הצורך וההעדפה של המשתתף, ורק לאחר מכן בבחירת ההתאמה ובבדיקה אם היא אכן עוזרת.'
-      : 'לא בדיוק. חשוב לא למהר לשנות את הפעילות לפני שמבינים מה מקשה על המשתתף. קודם מתבוננים ושואלים, לאחר מכן בוחרים התאמה ובודקים אם היא עוזרת.';
+      : 'לא בדיוק. חשוב לא למהר לשנות את הפעילות לפני שמבינים מה מקשה על המשתתף. קודם מתבוננים ושואלים, לאחר מכן בוחרים התאמה ובודקים אם היא עוזרת.',
+    classify = assessmentClassifyResult(),
+    q4 =
+      classify.correctCount === 5
+        ? 'מצוין! הבחנתם בין מה שאיתי עשה ואמר במקרה לבין מה שעוד לא ידוע עליו. לפני שבוחרים התאמה, כדאי לברר את הדברים האלה עם איתי, למשל לשאול אותו או להראות לו את התמונה השלמה.'
+        : classify.correctCount >= 3
+          ? `אתם בכיוון הנכון. מה שאיתי עשה ואמר ידוע לנו מהמקרה, אבל דברים שהמקרה לא מספר עליהם צריך לברר לפני שמחליטים. כדאי לבדוק שוב: ${classify.wrong.map(statement => statement.text).join(' · ')}`
+          : 'לא בדיוק. ידוע לנו רק מה שמתואר במקרה: מה שאיתי עשה ואמר. כל דבר אחר, למשל אם הוא מכיר את התמונה השלמה או אם הוא מעדיף לעבוד בזוג, הוא מידע שחסר וצריך לברר לפני שבוחרים התאמה.';
   return [
     { correct: answer1 === 1, text: q1, answer: assessmentItems[0].options[answer1] },
     {
@@ -775,16 +812,27 @@ function assessmentFeedback() {
       correct: correctOrder,
       text: q3,
       answer: assessmentOrder.map(value => assessmentItems[2].options[value]).join(' ← ')
+    },
+    {
+      correct: classify.correctCount === 5,
+      partial: classify.correctCount >= 3 && classify.correctCount < 5,
+      text: q4,
+      answer: assessmentItems[3].statements
+        .map(
+          (statement, s) =>
+            `${statement.text} – ${assessmentItems[3].categories[classify.choices[s]] ?? 'לא סומן'}`
+        )
+        .join(' · ')
     }
   ];
 }
 function renderAssessmentResult() {
   const score = assessmentScore(),
-    passed = score >= 2,
+    passed = score >= 3,
     feedback = assessmentFeedback(),
     result = document.querySelector('#assessmentResult');
   result.classList.remove('d-none');
-  result.innerHTML = `<div class="assessment-submission-success" role="status">הטופס נשלח בהצלחה!</div><h3>סיימתם את ההערכה!</h3><p class="assessment-answer"><strong></strong></p>${feedback.map((item, index) => `<section class="assessment-feedback-item"><h4>שאלה ${index + 1} ${item.correct ? '— תשובה נכונה' : item.partial ? '— תשובה חלקית' : '— תשובה שגויה'}</h4><p class="assessment-answer"><strong>התשובה שלכם:</strong> ${item.answer || 'לא נבחרה תשובה'}</p><p class="feedback ${item.correct ? 'success' : item.partial ? 'partial' : 'try'}" role="status">${item.text}</p></section>`).join('')}<div class="assessment-score"><p>הציון שלכם: <strong>${score} מתוך 3</strong></p><p class="assessment-status ${passed ? 'passed' : 'failed'}">${passed ? 'עבר' : 'לא עבר'}</p><p>${passed ? 'מעולה! הצלחתם ליישם את עקרונות ההתאמה ולקבל החלטות שמקדמות השתתפות של כל חברי הקבוצה.' : 'עדיין לא הגעתם לציון המעבר. מומלץ לחזור על עקרונות ההתאמה ולנסות שוב.'}</p></div><button type="button" class="btn btn-primary" id="retryAssessment">נסו שוב</button>`;
+  result.innerHTML = `<div class="assessment-submission-success" role="status">הטופס נשלח בהצלחה!</div><h3>סיימתם את ההערכה!</h3><p class="assessment-answer"><strong></strong></p>${feedback.map((item, index) => `<section class="assessment-feedback-item"><h4>שאלה ${index + 1} ${item.correct ? '— תשובה נכונה' : item.partial ? '— תשובה חלקית' : '— תשובה שגויה'}</h4><p class="assessment-answer"><strong>התשובה שלכם:</strong> ${item.answer || 'לא נבחרה תשובה'}</p><p class="feedback ${item.correct ? 'success' : item.partial ? 'partial' : 'try'}" role="status">${item.text}</p></section>`).join('')}<div class="assessment-score"><p>הציון שלכם: <strong>${score} מתוך 4</strong></p><p class="assessment-status ${passed ? 'passed' : 'failed'}">${passed ? 'עבר' : 'לא עבר'}</p><p>${passed ? 'מעולה! הצלחתם ליישם את עקרונות ההתאמה ולקבל החלטות שמקדמות השתתפות של כל חברי הקבוצה.' : 'עדיין לא הגעתם לציון המעבר. מומלץ לחזור על עקרונות ההתאמה ולנסות שוב.'}</p></div><button type="button" class="btn btn-primary" id="retryAssessment">נסו שוב</button>`;
   /* The name is user input: insert it as plain text, never as HTML, to prevent HTML/script injection. */
   result.querySelector('h3 + p > strong').textContent = document
     .querySelector('#instructorName')
@@ -851,6 +899,12 @@ document.querySelector('#assessmentForm').addEventListener('submit', event => {
     document.querySelector('#assessmentError2').textContent =
       'יש לסדר את כל הפריטים לפני שליחת הטופס.';
     document.querySelector('#assessmentQuestion2').classList.add('is-invalid');
+    valid = false;
+  }
+  if (assessmentClassifyResult().choices.includes(null)) {
+    document.querySelector('#assessmentError3').textContent =
+      'יש לסמן תשובה לכל המשפטים לפני שליחת הטופס.';
+    document.querySelector('#assessmentQuestion3').classList.add('is-invalid');
     valid = false;
   }
   if (!valid) {
