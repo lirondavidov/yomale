@@ -9,7 +9,7 @@
   <meta property="og:description" content="יחידת למידה קצרה למדריכים: איך מתאימים פעילות קבוצתית כך שכל משתתף יוכל לקחת בה חלק.">
   <title>מתאימים פעילות לקבוצה | יומלא</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/styles.css?v=22">
 </head>
 <body>
   <a class="skip-link" href="#top">דילוג לתוכן הראשי</a>
@@ -101,15 +101,38 @@
 
     <section class="section-pad assessment-section" id="assessment" aria-labelledby="assessment-title">
       <div class="container narrow-container">
-        <div class="section-heading"><h2 id="assessment-title">הערכה מסכמת – מתאימים פעילות לקבוצה</h2><p>קראו את המקרה וענו על ארבע השאלות. אפשר למלא אותן בכל סדר ולתקן לפני השליחה.</p></div>
+        <div class="section-heading"><h2 id="assessment-title">הערכה מסכמת – מתאימים פעילות לקבוצה</h2><p>הטופס כולל שני חלקים: מקרה חדש, ושאלה על מאיה, שהכרתם במהלך היחידה. אפשר לענות בכל סדר ולתקן לפני השליחה.</p></div>
         <form id="assessmentForm" class="assessment-card" novalidate>
+          <h3 class="assessment-part-title">חלק א׳ – מתמודדים עם מקרה חדש</h3>
           <div class="case-box" id="assessmentCase"><h3>מקרה חדש – מה הייתם עושים?</h3><p>במהלך פעילות קבוצתית להרכבת תמונה מכרטיסיות נייר, המדריך מניח על השולחן את כל הכרטיסיות שהוכנו מראש.</p><p>איתי, אחד המשתתפים בקבוצה, מסתכל על הכרטיסיות ומנסה למצוא את החלק המתאים לתמונה. לאחר כמה ניסיונות הוא מתקשה לבחור, מתחיל להזיז את הכרטיסיות ואומר:</p><blockquote>"יש כאן יותר מדי כרטיסיות, אני לא מצליח למצוא את מה שאני מחפש!”</blockquote><p class="mb-0">המדריך רוצה לעזור לאיתי להשתתף בפעילות, אבל לא בטוח כיצד כדאי להתאים אותה.</p></div>
-          <div class="assessment-name-field"><label for="instructorName" class="form-label">שם המדריך/ה</label><input id="instructorName" class="form-control" type="text" autocomplete="name" maxlength="100" placeholder="הזינו שם מלא" aria-describedby="nameError" required><p class="field-error" id="nameError" aria-live="polite"></p></div>
           <div id="assessmentQuestions"></div>
-          <p class="field-error" id="formError" role="alert"></p>
-          <button type="submit" class="btn btn-primary btn-lg" id="submitAssessment">שליחת הטופס</button>
+          <section class="assessment-part" aria-labelledby="assessmentPartB">
+            <h3 class="assessment-part-title" id="assessmentPartB">חלק ב׳ – מתאימים את הפעילות למאיה</h3>
+            <div class="case-box" id="mayaCase"><p>בקבוצה משתתפת גם מאיה. לפני הפעילות היא סיפרה:</p><blockquote>„רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות.”</blockquote></div>
+            <div class="assessment-question assessment-open-question" id="openQuestion">
+              <label for="openAnswer" class="assessment-open-label">5. איזו התאמה תציעו למאיה בפעילות הרכבת התמונה מכרטיסיות? הסבירו איך ההתאמה מתחשבת בקושי שלה עם רעש ומאפשרת לה להשתתף, וציינו מה עוד כדאי לברר איתה לפני הפעילות.</label>
+              <p class="assessment-open-hint" id="openAnswerHint">כתבו לפחות 15 מילים, והשתמשו לפחות בשניים מהמושגים: רעש, סביבה, השתתפות, בחירה.</p>
+              <textarea id="openAnswer" class="form-control" rows="5" maxlength="255" aria-describedby="openAnswerHint openAnswerError" required></textarea>
+              <div class="assessment-open-counter" id="openAnswerCounter"><span class="open-counter-item" id="openAnswerCharCount"></span><span class="open-counter-goals"><span class="open-counter-item" id="openAnswerWordCount"></span><span class="open-counter-item" id="openAnswerConceptCount"></span></span></div>
+              <p class="field-error" id="openAnswerError" aria-live="polite"></p>
+              <div class="question-feedback" id="openAnswerFeedback" hidden></div>
+            </div>
+          </section>
+          <div class="assessment-actions" id="assessmentActions">
+            <div class="assessment-buttons">
+              <button type="button" class="btn btn-primary btn-lg" id="checkAssessment">בדיקה</button>
+              <button type="button" class="btn btn-primary btn-lg" id="submitAssessment">שליחה</button>
+            </div>          </div>
+          <div class="assessment-completion" id="assessmentCompletion" tabindex="-1" hidden></div>
         </form>
-        <div class="assessment-card completion assessment-result d-none" id="assessmentResult" tabindex="-1" aria-live="polite"></div>
+        <dialog class="assessment-dialog" id="submitConfirmDialog" aria-labelledby="submitConfirmTitle" aria-describedby="submitConfirmText">
+          <h4 id="submitConfirmTitle">שליחת הטופס</h4>
+          <p id="submitConfirmText">לאחר השליחה לא ניתן יהיה לערוך את התשובות או לבדוק אותן שוב. לשלוח את הטופס?</p>
+          <div class="assessment-dialog-buttons">
+            <button type="button" class="btn btn-primary" id="submitConfirmYes">כן, לשלוח</button>
+            <button type="button" class="btn btn-outline-primary" id="submitConfirmNo" autofocus>חזרה לעריכה</button>
+          </div>
+        </dialog>
       </div>
     </section>
   </main>
@@ -133,6 +156,6 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/DrawSVGPlugin.min.js"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

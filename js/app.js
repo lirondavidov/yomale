@@ -535,6 +535,172 @@ const assessmentItems = [
 let assessmentOrder = [null, null, null, null];
 /* Order in which the action cards appear in the bank; the correct answer is 0,1,2,3. */
 const assessmentPoolOrder = [2, 3, 0, 1];
+/* ========== Assessment - open question 5 (Maya): data ========== */
+/* Q5 is required but not scored. Requirements: at least 15 words, at least 2 different concepts, at most 255 characters (SCORM 1.2 student_response limit). */
+const OPEN_ANSWER_MIN_WORDS = 15,
+  OPEN_ANSWER_MIN_CONCEPTS = 2,
+  OPEN_ANSWER_MAX_LENGTH = 255;
+/* Hebrew prefixes that may be attached to a concept form (e.g. ה + רעש = הרעש). */
+const openAnswerPrefixes = ['', 'ו', 'ה', 'ב', 'ל', 'מ', 'ש', 'כ', 'וה', 'וב', 'ול', 'ומ', 'וש', 'וכ', 'שה', 'שב', 'של', 'שמ', 'כש', 'מה', 'ומה'];
+/* Explicit form lists per concept. A word counts only if it equals prefix + form exactly; excluded words
+   (also with a prefix) are checked first and never count, e.g. מסביב ("around") or משתתפת ("a participant"). */
+const openAnswerConcepts = [
+  { name: 'רעש', forms: ['רעש', 'רעשים', 'רעשי', 'רועש', 'רועשת', 'רועשים', 'רועשות'], excluded: [] },
+  {
+    name: 'סביבה',
+    forms: ['סביבה', 'סביבת', 'סביבות', 'סביבתה', 'סביבתי', 'סביבתית'],
+    excluded: ['מסביבה', 'מסביב', 'סביב', 'סביבו', 'סביבם']
+  },
+  {
+    name: 'השתתפות',
+    forms: ['השתתפות', 'השתתפותה', 'השתתפותם', 'להשתתף', 'תשתתף', 'ישתתף', 'ישתתפו', 'השתתפה', 'השתתפו'],
+    excluded: ['משתתף', 'משתתפת', 'משתתפים', 'משתתפות']
+  },
+  {
+    name: 'בחירה',
+    forms: ['בחירה', 'בחירות', 'בחירתה', 'לבחור', 'תבחר', 'יבחרו', 'בוחרת', 'בוחר', 'בוחרים', 'בחרה'],
+    excluded: ['נבחר', 'נבחרת', 'נבחרים']
+  }
+];
+/* ========== Assessment - check / submit state ========== */
+/* Number of checks done, whether the final submission locked the form, and a guard against double clicks. */
+let assessmentCheckCount = 0;
+let assessmentLocked = false;
+let assessmentBusy = false;
+/* Answers of questions 1–4 at the last check, used to hide feedback that no longer matches the answer. */
+let checkedAnswerSnapshots = null;
+/* Validation messages appear only after the field was left once (or the form was submitted). */
+let openAnswerChecked = false;
+/* The answer exactly as written, saved before the form is locked, for the result screen (and later for SCORM). */
+let submittedOpenAnswer = '';
+/* ========== Assessment - open question 5 (Maya): counting and validation ========== */
+/* Removes Hebrew points (niqqud) but keeps the maqaf (U+05BE), which separates words. */
+function stripHebrewPoints(text) {
+  return text.replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '');
+}
+/* Removes punctuation and symbols at the start and end of a word. */
+function trimWordPunctuation(word) {
+  return word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+}
+/* A word is a whitespace-separated unit that still has a letter or digit after trimming its edge punctuation. */
+function countAnswerWords(text) {
+  return stripHebrewPoints(text)
+    .split(/\s+/)
+    .filter(word => trimWordPunctuation(word) !== '').length;
+}
+function matchesWithPrefix(word, list) {
+  return openAnswerPrefixes.some(prefix => list.some(form => word === prefix + form));
+}
+/* Returns the names of the different concepts found (each concept once). Every word is checked whole and,
+   if it contains a hyphen, maqaf or slash, also part by part; an excluded word is skipped before any match. */
+function findAnswerConcepts(text) {
+  const candidates = stripHebrewPoints(text)
+    .split(/\s+/)
+    .map(trimWordPunctuation)
+    .filter(Boolean)
+    .flatMap(word => {
+      const parts = word.split(/[-\u2010-\u2014\u05BE/]/).map(trimWordPunctuation).filter(Boolean);
+      return parts.length > 1 ? [word, ...parts] : [word];
+    });
+  return openAnswerConcepts
+    .filter(concept =>
+      candidates.some(
+        word => !matchesWithPrefix(word, concept.excluded) && matchesWithPrefix(word, concept.forms)
+      )
+    )
+    .map(concept => concept.name);
+}
+/* Joins names as "א, ב או ג". */
+function joinWithOr(names) {
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} או ${names.at(-1)}` : names.join('');
+}
+/* Returns { kind, message } for the first problem in a fixed order: empty, too few words, too few concepts, too long. */
+function validateOpenAnswer(text) {
+  if (text.trim() === '') return { kind: 'empty', message: 'יש לכתוב תשובה לפני שליחת הטופס.' };
+  const words = countAnswerWords(text);
+  if (words < OPEN_ANSWER_MIN_WORDS)
+    return {
+      kind: 'short',
+      message: `התשובה קצרה מדי: כתבתם ${words === 1 ? 'מילה אחת' : `${words} מילים`}, ונדרשות לפחות ${OPEN_ANSWER_MIN_WORDS}. הוסיפו פרטים על ההתאמה ועל מה כדאי לברר.`
+    };
+  const found = findAnswerConcepts(text);
+  if (found.length < OPEN_ANSWER_MIN_CONCEPTS) {
+    const missing = openAnswerConcepts.map(concept => concept.name).filter(name => !found.includes(name));
+    return found.length === 0
+      ? {
+          kind: 'concepts-none',
+          message: 'לא נמצאו מושגים מהרשימה. השתמשו לפחות בשניים מהמושגים: רעש, סביבה, השתתפות, בחירה.'
+        }
+      : {
+          kind: `concepts-one-${found[0]}`,
+          message: `נמצא מושג אחד: ${found[0]}. הוסיפו לפחות עוד מושג אחד מהרשימה: ${joinWithOr(missing)}.`
+        };
+  }
+  if (text.length > OPEN_ANSWER_MAX_LENGTH)
+    return { kind: 'long', message: 'התשובה ארוכה מ־255 תווים. קצרו אותה כדי שתישמר במלואה.' };
+  return { kind: 'valid', message: '' };
+}
+/* Writes one goal counter ("7/15 מילים"); once the goal is reached it turns green with a check mark
+   (shown at the goal value, so the colour is not the only signal). */
+function setOpenAnswerGoal(element, count, goal, label) {
+  const done = count >= goal;
+  element.textContent = `${done ? '✓ ' : ''}${Math.min(count, goal)}/${goal} ${label}`;
+  element.classList.toggle('is-complete', done);
+}
+/* Live counter (not announced by screen readers on every keystroke). */
+function updateOpenAnswerCounter() {
+  const text = document.querySelector('#openAnswer').value;
+  setOpenAnswerGoal(document.querySelector('#openAnswerWordCount'), countAnswerWords(text), OPEN_ANSWER_MIN_WORDS, 'מילים');
+  setOpenAnswerGoal(
+    document.querySelector('#openAnswerConceptCount'),
+    findAnswerConcepts(text).length,
+    OPEN_ANSWER_MIN_CONCEPTS,
+    'מושגים מנחים'
+  );
+  /* At the character limit the counter turns red (no extra message). */
+  const charCount = document.querySelector('#openAnswerCharCount');
+  charCount.textContent = `${text.length}/${OPEN_ANSWER_MAX_LENGTH} תווים`;
+  charCount.classList.toggle('is-max', text.length >= OPEN_ANSWER_MAX_LENGTH);
+}
+/* Shows or clears the Q5 error. While typing (refreshText false) the message text is replaced only when the
+   kind of problem changes, so the polite live region is not re-announced on every word; on blur and submit
+   the full current message is written. Returns true when the answer is valid. */
+let openAnswerErrorKind = 'valid';
+function showOpenAnswerValidation(refreshText) {
+  const field = document.querySelector('#openAnswer'),
+    error = document.querySelector('#openAnswerError'),
+    result = validateOpenAnswer(field.value);
+  if (refreshText || result.kind !== openAnswerErrorKind) {
+    if (error.textContent !== result.message) error.textContent = result.message;
+    openAnswerErrorKind = result.kind;
+  }
+  const isValid = result.kind === 'valid';
+  field.classList.toggle('is-invalid', !isValid);
+  if (isValid) field.removeAttribute('aria-invalid');
+  else field.setAttribute('aria-invalid', 'true');
+  return isValid;
+}
+/* Resets the Q5 counter, message and state (used on load and by "try again"). */
+function resetOpenAnswer() {
+  openAnswerChecked = false;
+  openAnswerErrorKind = 'valid';
+  const field = document.querySelector('#openAnswer');
+  field.classList.remove('is-invalid');
+  field.removeAttribute('aria-invalid');
+  document.querySelector('#openAnswerError').textContent = '';
+  updateOpenAnswerCounter();
+}
+document.querySelector('#openAnswer').addEventListener('input', () => {
+  updateOpenAnswerCounter();
+  if (openAnswerChecked) showOpenAnswerValidation(false);
+});
+/* Leaving the field checks it once something was typed (tabbing past an untouched, empty field shows no error;
+   the empty-field message still appears on submit). */
+document.querySelector('#openAnswer').addEventListener('blur', event => {
+  if (!openAnswerChecked && event.target.value === '') return;
+  openAnswerChecked = true;
+  showOpenAnswerValidation(true);
+});
 /* ========== Assessment - form rendering and ordering question ========== */
 function renderAssessmentForm() {
   const root = document.querySelector('#assessmentQuestions');
@@ -542,10 +708,10 @@ function renderAssessmentForm() {
     .map((q, i) => {
       /* Classification question: every statement is its own group of radio buttons, one per category. */
       if (q.type === 'classify')
-        return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1"><legend>${q.title}</legend><p>${q.intro}</p>${q.statements.map((statement, s) => `<fieldset class="assessment-classify-item"><legend>${statement.text}</legend><div class="assessment-options assessment-classify-options">${q.categories.map((category, c) => `<label class="assessment-option"><input type="radio" name="assessmentAnswer${i}-${s}" value="${c}"><span>${category}</span></label>`).join('')}</div></fieldset>`).join('')}<p class="field-error" id="assessmentError${i}" aria-live="polite"></p></fieldset>`;
+        return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1" aria-describedby="assessmentError${i} assessmentFeedback${i}"><legend>${q.title}</legend><p>${q.intro}</p>${q.statements.map((statement, s) => `<fieldset class="assessment-classify-item"><legend>${statement.text}</legend><div class="assessment-options assessment-classify-options">${q.categories.map((category, c) => `<label class="assessment-option"><input type="radio" name="assessmentAnswer${i}-${s}" value="${c}"><span>${category}</span></label>`).join('')}</div></fieldset>`).join('')}<p class="field-error" id="assessmentError${i}" aria-live="polite"></p><div class="question-feedback" id="assessmentFeedback${i}" hidden></div></fieldset>`;
       if (q.type !== 'order')
-        return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1"><legend>${q.title}</legend><div class="assessment-options">${q.options.map((option, n) => `<label class="assessment-option"><input type="${q.type === 'radio' ? 'radio' : 'checkbox'}" name="assessmentAnswer${i}" value="${n}"><span>${option}</span></label>`).join('')}</div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p></fieldset>`;
-      return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1"><legend>${q.title}</legend><p>גררו את הפעולות וסדרו אותן לפי הרצף הנכון, מהפעולה הראשונה לאחרונה. אפשר גם לשבץ ולסדר באמצעות הכפתורים.</p><div class="assessment-sort-board"><div class="assessment-sort-bank" id="assessmentSortBank" aria-label="פעולות לסידור"></div><ol class="assessment-sort-list" id="assessmentSortSlots" aria-label="מקומות למיקום הפעולות לפי סדר ביצוע"></ol></div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p></fieldset>`;
+        return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1" aria-describedby="assessmentError${i} assessmentFeedback${i}"><legend>${q.title}</legend><div class="assessment-options">${q.options.map((option, n) => `<label class="assessment-option"><input type="${q.type === 'radio' ? 'radio' : 'checkbox'}" name="assessmentAnswer${i}" value="${n}"><span>${option}</span></label>`).join('')}</div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p><div class="question-feedback" id="assessmentFeedback${i}" hidden></div></fieldset>`;
+      return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1" aria-describedby="assessmentError${i} assessmentFeedback${i}"><legend>${q.title}</legend><p>גררו את הפעולות וסדרו אותן לפי הרצף הנכון, מהפעולה הראשונה לאחרונה. אפשר גם לשבץ ולסדר באמצעות הכפתורים.</p><div class="assessment-sort-board"><div class="assessment-sort-bank" id="assessmentSortBank" aria-label="פעולות לסידור"></div><ol class="assessment-sort-list" id="assessmentSortSlots" aria-label="מקומות למיקום הפעולות לפי סדר ביצוע"></ol></div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p><div class="question-feedback" id="assessmentFeedback${i}" hidden></div></fieldset>`;
     })
     .join('');
   renderAssessmentOrder();
@@ -620,6 +786,11 @@ function initAssessmentPointerDrag() {
   );
   document.addEventListener('pointerup', event => {
     if (!assessmentPointerDrag || event.pointerId !== assessmentPointerDrag.pointerId) return;
+    if (assessmentLocked) {
+      assessmentPointerDrag.preview.remove();
+      assessmentPointerDrag = null;
+      return;
+    }
     const drag = assessmentPointerDrag,
       target = document
         .elementFromPoint(event.clientX, event.clientY)
@@ -647,10 +818,12 @@ function renderAssessmentOrder() {
   const slots = document.querySelector('#assessmentSortSlots'),
     bank = document.querySelector('#assessmentSortBank');
   if (!slots || !bank) return;
+  /* After the final submission the order is read-only: nothing is draggable and every control is disabled. */
+  const locked = assessmentLocked ? 'disabled' : '';
   slots.innerHTML = assessmentOrder
     .map(
       (item, pos) =>
-        `<li class="assessment-sort-slot ${item === null ? 'is-empty' : ''}" data-slot="${pos}" draggable="${item !== null}" data-action="${item === null ? '' : item}" aria-label="מקום ${pos + 1}${item === null ? ', עדיין ריק' : ', ' + assessmentItems[2].options[item]}">${item === null ? `<span class="sort-placeholder">גררו לכאן פעולה ${pos + 1}</span><span class="sort-position">${pos + 1}</span>` : `<span class="sort-copy">${assessmentItems[2].options[item]}</span><span class="sort-controls"><button type="button" data-sort-move="-1" aria-label="העברת הפעולה ${assessmentItems[2].options[item]} למעלה" ${pos === 0 ? 'disabled' : ''}>↑</button><button type="button" data-sort-move="1" aria-label="העברת הפעולה ${assessmentItems[2].options[item]} למטה" ${pos === 3 ? 'disabled' : ''}>↓</button><button type="button" data-sort-remove aria-label="החזרת הפעולה ${assessmentItems[2].options[item]} לרשימה">החזרה</button></span><span class="sort-position">${pos + 1}</span>`}</li>`
+        `<li class="assessment-sort-slot ${item === null ? 'is-empty' : ''}" data-slot="${pos}" draggable="${item !== null && !assessmentLocked}" data-action="${item === null ? '' : item}" aria-label="מקום ${pos + 1}${item === null ? ', עדיין ריק' : ', ' + assessmentItems[2].options[item]}">${item === null ? `<span class="sort-placeholder">גררו לכאן פעולה ${pos + 1}</span><span class="sort-position">${pos + 1}</span>` : `<span class="sort-copy">${assessmentItems[2].options[item]}</span><span class="sort-controls"><button type="button" data-sort-move="-1" aria-label="העברת הפעולה ${assessmentItems[2].options[item]} למעלה" ${pos === 0 || assessmentLocked ? 'disabled' : ''}>↑</button><button type="button" data-sort-move="1" aria-label="העברת הפעולה ${assessmentItems[2].options[item]} למטה" ${pos === 3 || assessmentLocked ? 'disabled' : ''}>↓</button><button type="button" data-sort-remove aria-label="החזרת הפעולה ${assessmentItems[2].options[item]} לרשימה" ${locked}>החזרה</button></span><span class="sort-position">${pos + 1}</span>`}</li>`
     )
     .join('');
   const assigned = new Set(assessmentOrder.filter(item => item !== null));
@@ -658,9 +831,11 @@ function renderAssessmentOrder() {
     .map(id =>
       assigned.has(id)
         ? `<div class="assessment-sort-source is-assigned" aria-hidden="true"><span class="sort-source-copy">שובצה במקום ${assessmentOrder.indexOf(id) + 1}</span><span class="drag-handle" aria-hidden="true">⠿</span></div>`
-        : `<button type="button" class="assessment-sort-source" draggable="true" data-action="${id}" aria-label="שבצו או גררו את הפעולה: ${assessmentItems[2].options[id]}"><span class="sort-source-copy">${assessmentItems[2].options[id]}</span><span class="drag-handle" aria-hidden="true">⠿</span></button>`
+        : `<button type="button" class="assessment-sort-source" draggable="${!assessmentLocked}" data-action="${id}" aria-label="שבצו או גררו את הפעולה: ${assessmentItems[2].options[id]}" ${locked}><span class="sort-source-copy">${assessmentItems[2].options[id]}</span><span class="drag-handle" aria-hidden="true">⠿</span></button>`
     )
     .join('');
+  if (assessmentLocked) return;
+  updateAssessmentReadiness();
   /* All input methods update the same assessmentOrder array: native drag and drop, pointer drag, and keyboard-operable buttons (place, move up/down, return to the bank). */
   slots.querySelectorAll('.assessment-sort-slot').forEach(slot => {
     slot.addEventListener('dragstart', event => {
@@ -826,100 +1001,214 @@ function assessmentFeedback() {
     }
   ];
 }
-function renderAssessmentResult() {
-  const score = assessmentScore(),
-    passed = score >= 3,
-    feedback = assessmentFeedback(),
-    result = document.querySelector('#assessmentResult');
-  result.classList.remove('d-none');
-  result.innerHTML = `<div class="assessment-submission-success" role="status">הטופס נשלח בהצלחה!</div><h3>סיימתם את ההערכה!</h3><p class="assessment-answer"><strong></strong></p>${feedback.map((item, index) => `<section class="assessment-feedback-item"><h4>שאלה ${index + 1} ${item.correct ? '— תשובה נכונה' : item.partial ? '— תשובה חלקית' : '— תשובה שגויה'}</h4><p class="assessment-answer"><strong>התשובה שלכם:</strong> ${item.answer || 'לא נבחרה תשובה'}</p><p class="feedback ${item.correct ? 'success' : item.partial ? 'partial' : 'try'}" role="status">${item.text}</p></section>`).join('')}<div class="assessment-score"><p>הציון שלכם: <strong>${score} מתוך 4</strong></p><p class="assessment-status ${passed ? 'passed' : 'failed'}">${passed ? 'עבר' : 'לא עבר'}</p><p>${passed ? 'מעולה! הצלחתם ליישם את עקרונות ההתאמה ולקבל החלטות שמקדמות השתתפות של כל חברי הקבוצה.' : 'עדיין לא הגעתם לציון המעבר. מומלץ לחזור על עקרונות ההתאמה ולנסות שוב.'}</p></div><button type="button" class="btn btn-primary" id="retryAssessment">נסו שוב</button>`;
-  /* The name is user input: insert it as plain text, never as HTML, to prevent HTML/script injection. */
-  result.querySelector('h3 + p > strong').textContent = document
-    .querySelector('#instructorName')
-    .value.trim();
-  document
-    .querySelectorAll('#assessmentForm input,#assessmentForm button')
-    .forEach(control => (control.disabled = true));
-  result.focus();
-  document.querySelector('#retryAssessment').addEventListener('click', () => {
-    const form = document.querySelector('#assessmentForm');
-    form.reset();
-    document.querySelectorAll('.field-error').forEach(error => (error.textContent = ''));
-    document
-      .querySelectorAll('.is-invalid')
-      .forEach(element => element.classList.remove('is-invalid'));
-    assessmentOrder = [null, null, null, null];
-    document
-      .querySelectorAll('#assessmentForm input,#assessmentForm button')
-      .forEach(control => (control.disabled = false));
-    result.classList.add('d-none');
-    renderAssessmentForm();
-    document.querySelector('#instructorName').focus();
+/* ========== Assessment - validation on "check" / "submit" ========== */
+/* Error message of questions 1–4 (question 5 has its own messages in validateOpenAnswer). */
+const assessmentRequiredMessages = [
+  'יש לבחור תשובה אחת.',
+  'יש לבחור לפחות תשובה אחת.',
+  'יש לסדר את כל ארבע הפעולות.',
+  'יש לסמן תשובה לכל המשפטים.'
+];
+/* True when question 1–4 (index 0–3) is answered completely. */
+function assessmentQuestionComplete(index) {
+  if (index === 0 || index === 1) return !!document.querySelector(`[name="assessmentAnswer${index}"]:checked`);
+  if (index === 2) return !assessmentOrder.includes(null);
+  return !assessmentClassifyResult().choices.includes(null);
+}
+/* True when every question is answered and question 5 meets its conditions. */
+function assessmentFormComplete() {
+  return (
+    [0, 1, 2, 3].every(assessmentQuestionComplete) &&
+    validateOpenAnswer(document.querySelector('#openAnswer').value).kind === 'valid'
+  );
+}
+/* Marks question 1–4 in red with its message, or clears both (empty message). */
+function setAssessmentQuestionError(index, message) {
+  document.querySelector(`#assessmentQuestion${index}`).classList.toggle('is-invalid', !!message);
+  const error = document.querySelector(`#assessmentError${index}`);
+  if (error.textContent !== message) error.textContent = message;
+}
+/* The element that receives focus in an invalid question: the first statement still unmarked in question 4;
+   in question 3 the question itself (on a phone the action bank is below the slots, off-screen), announced
+   with its title and error; otherwise the first enabled control in the question. */
+function assessmentFocusTarget(index) {
+  if (index === 2) return document.querySelector('#assessmentQuestion2');
+  if (index === 3) {
+    const s = assessmentClassifyResult().choices.indexOf(null);
+    return document.querySelector(`[name="assessmentAnswer3-${s}"]`);
+  }
+  return document.querySelector(
+    `#assessmentQuestion${index} input:not([disabled]), #assessmentQuestion${index} button:not([disabled])`
+  );
+}
+/* Runs after an attempt to check or submit an incomplete form: marks every question that needs a fix, then
+   scrolls to the first one (in page order) and moves focus into it. */
+function showAssessmentValidation() {
+  let first = null;
+  [0, 1, 2, 3].forEach(index => {
+    const complete = assessmentQuestionComplete(index);
+    setAssessmentQuestionError(index, complete ? '' : assessmentRequiredMessages[index]);
+    if (!complete && !first)
+      first = { question: document.querySelector(`#assessmentQuestion${index}`), target: assessmentFocusTarget(index) };
+  });
+  openAnswerChecked = true;
+  if (!showOpenAnswerValidation(true) && !first)
+    first = { question: document.querySelector('#openQuestion'), target: document.querySelector('#openAnswer') };
+  if (!first) return;
+  first.question.scrollIntoView({ block: 'start' });
+  (first.target || first.question).focus({ preventScroll: true });
+}
+/* After a failed attempt, a question that has been fixed loses its red mark at once (question 5 is updated
+   live by its own validation). */
+function clearFixedAssessmentErrors() {
+  [0, 1, 2, 3].forEach(index => {
+    if (assessmentQuestionComplete(index)) setAssessmentQuestionError(index, '');
   });
 }
-/* ========== Assessment - submit and validation ========== */
-document.querySelector('#assessmentForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const nameInput = document.querySelector('#instructorName'),
-    name = nameInput.value.trim(),
-    errorName = document.querySelector('#nameError'),
-    errorForm = document.querySelector('#formError');
-  let valid = true;
-  document.querySelectorAll('.field-error').forEach(error => (error.textContent = ''));
+/* Updates the aria-disabled state of both buttons. They stay focusable and clickable, so an attempt on an
+   incomplete form shows the validation. */
+function updateAssessmentReadiness() {
+  if (assessmentLocked) return;
+  clearFixedAssessmentErrors();
+  const complete = assessmentFormComplete();
+  /* "Check" also needs a change since the last check; "submit" only needs a complete, valid form. */
   document
-    .querySelectorAll('.is-invalid')
-    .forEach(element => element.classList.remove('is-invalid'));
-  /* A valid name has at least two Hebrew or English letters (digits, spaces and hyphens may appear) and at most 100 characters. */
-  const nameLetterCount = (name.match(/[A-Za-zא-ת]/g) || []).length;
-  if (!name || nameLetterCount < 2 || name.length > 100) {
-    errorName.textContent = !nameInput.value
-      ? 'יש להזין שם לפני שליחת הטופס.'
-      : name.length > 100
-        ? 'השם יכול להכיל עד 100 תווים.'
-        : 'יש להזין שם תקין: לפחות שתי אותיות בעברית או באנגלית.';
-    nameInput.classList.add('is-invalid');
-    nameInput.setAttribute('aria-invalid', 'true');
-    valid = false;
-  } else {
-    nameInput.removeAttribute('aria-invalid');
-  }
-  if (!document.querySelector('[name="assessmentAnswer0"]:checked')) {
-    document.querySelector('#assessmentError0').textContent =
-      'יש לבחור תשובה אחת לפני שליחת הטופס.';
-    document.querySelector('#assessmentQuestion0').classList.add('is-invalid');
-    valid = false;
-  }
-  if (!document.querySelector('[name="assessmentAnswer1"]:checked')) {
-    document.querySelector('#assessmentError1').textContent =
-      'יש לבחור לפחות תשובה אחת לפני שליחת הטופס.';
-    document.querySelector('#assessmentQuestion1').classList.add('is-invalid');
-    valid = false;
-  }
-  if (assessmentOrder.some(item => item === null)) {
-    document.querySelector('#assessmentError2').textContent =
-      'יש לסדר את כל הפריטים לפני שליחת הטופס.';
-    document.querySelector('#assessmentQuestion2').classList.add('is-invalid');
-    valid = false;
-  }
-  if (assessmentClassifyResult().choices.includes(null)) {
-    document.querySelector('#assessmentError3').textContent =
-      'יש לסמן תשובה לכל המשפטים לפני שליחת הטופס.';
-    document.querySelector('#assessmentQuestion3').classList.add('is-invalid');
-    valid = false;
-  }
-  if (!valid) {
-    errorForm.textContent = 'לא ניתן לשלוח את הטופס. יש להשלים את השדות המסומנים.';
-    /* Move focus to the first invalid field in page order: the field itself (the name input),
-       or the first enabled control inside the invalid question; the fieldset is the last fallback. */
-    const firstInvalid = document.querySelector('#assessmentForm .is-invalid');
-    const focusTarget = firstInvalid?.matches('input, button, select, textarea')
-      ? firstInvalid
-      : firstInvalid?.querySelector('input:not([disabled]), button:not([disabled])') || firstInvalid;
-    focusTarget?.focus();
+    .querySelector('#checkAssessment')
+    .setAttribute('aria-disabled', String(!complete || !assessmentChangedSinceCheck()));
+  document.querySelector('#submitAssessment').setAttribute('aria-disabled', String(!complete));
+}
+/* ========== Assessment - feedback under each question ========== */
+/* Current answers of questions 1–5, one comparable string per question. */
+function assessmentAnswerSnapshots() {
+  return [
+    document.querySelector('[name="assessmentAnswer0"]:checked')?.value ?? '',
+    [...document.querySelectorAll('[name="assessmentAnswer1"]:checked')].map(input => input.value).join(','),
+    assessmentOrder.join(','),
+    assessmentClassifyResult().choices.join(','),
+    document.querySelector('#openAnswer').value
+  ];
+}
+/* True before the first check, or when any answer differs from the last check (changing an answer and then
+   changing it back counts as no change). */
+function assessmentChangedSinceCheck() {
+  if (!checkedAnswerSnapshots) return true;
+  return assessmentAnswerSnapshots().some((answer, index) => answer !== checkedAnswerSnapshots[index]);
+}
+/* Builds one paragraph with plain text (all feedback is inserted as text, never as HTML). */
+function feedbackParagraph(className, text) {
+  const paragraph = document.createElement('p');
+  paragraph.className = className;
+  paragraph.textContent = text;
+  return paragraph;
+}
+/* Shows the existing feedback under questions 1–4 and the acknowledgement under question 5. Feedback stays
+   visible after an answer is changed, until the next check replaces it. */
+function showAssessmentFeedback() {
+  assessmentFeedback().forEach((item, index) => {
+    const box = document.querySelector(`#assessmentFeedback${index}`),
+      kind = item.correct ? 'correct' : item.partial ? 'partial' : 'wrong',
+      result = document.createElement('div');
+    /* The status title sits inside the feedback box, above the feedback text. Green box when correct, red box
+       when partial or wrong. */
+    result.className = `feedback ${item.correct ? 'success' : 'try'}`;
+    result.append(
+      feedbackParagraph(
+        'question-feedback-status',
+        { correct: 'תשובה נכונה', partial: 'תשובה חלקית', wrong: 'תשובה שגויה' }[kind]
+      ),
+      feedbackParagraph('question-feedback-text', item.text)
+    );
+    box.replaceChildren(result);
+    box.hidden = false;
+  });
+  const openBox = document.querySelector('#openAnswerFeedback');
+  openBox.replaceChildren(feedbackParagraph('feedback success', 'התשובה התקבלה.'));
+  openBox.hidden = false;
+}
+/* ========== Assessment - check ========== */
+/* Runs only when every question is complete and something changed since the last check (this also blocks a
+   double click: right after a check nothing has changed). */
+function runAssessmentCheck() {
+  if (assessmentLocked || assessmentBusy) return;
+  if (!assessmentFormComplete()) {
+    showAssessmentValidation();
     return;
   }
-  errorForm.textContent = '';
-  renderAssessmentResult();
+  if (!assessmentChangedSinceCheck()) return;
+  assessmentBusy = true;
+  assessmentCheckCount++;
+  showAssessmentFeedback();
+  checkedAnswerSnapshots = assessmentAnswerSnapshots();
+  updateAssessmentReadiness();
+  /* Jump to the first question; focus moves to it, and screen readers read its title and feedback
+     (the question is described by its feedback). */
+  const firstQuestion = document.querySelector('#assessmentQuestion0');
+  firstQuestion.scrollIntoView({ block: 'start' });
+  firstQuestion.focus({ preventScroll: true });
+  assessmentBusy = false;
+}
+/* ========== Assessment - final submission ========== */
+function requestAssessmentSubmit() {
+  if (assessmentLocked || assessmentBusy) return;
+  if (!assessmentFormComplete()) {
+    showAssessmentValidation();
+    return;
+  }
+  document.querySelector('#submitConfirmDialog').showModal();
+}
+/* Locks every answer: radio buttons and checkboxes disabled, question 5 read-only (still readable), the
+   ordering re-rendered without drag and with disabled controls, and the check/submit area hidden. */
+function lockAssessmentForm() {
+  assessmentLocked = true;
+  document
+    .querySelectorAll('#assessmentForm input, #assessmentForm button')
+    .forEach(control => (control.disabled = true));
+  document.querySelector('#openAnswer').readOnly = true;
+  renderAssessmentOrder();
+  document.querySelector('#assessmentActions').hidden = true;
+}
+/* Closing message inside the assessment form, under the questions: the score out of 100 (rounded for display;
+   the exact value is kept for the LMS in a later stage) and only the pass or fail sentence that applies. */
+function renderAssessmentSummary() {
+  const points = assessmentScore(),
+    passed = points >= 3,
+    completion = document.querySelector('#assessmentCompletion');
+  const scoreLine = document.createElement('p'),
+    score = document.createElement('strong');
+  scoreLine.className = 'assessment-completion-score';
+  score.textContent = `הציון שלך – ${Math.round((points / 4) * 100)} מתוך 100`;
+  scoreLine.append(score, `. ${passed ? 'עברת' : 'לא עברת'} את הלומדה.`);
+  completion.replaceChildren(feedbackParagraph('assessment-completion-text', 'הטופס נשלח בהצלחה!'), scoreLine);
+  completion.hidden = false;
+  completion.focus();
+}
+function finalizeAssessment() {
+  if (assessmentLocked || assessmentBusy) return;
+  assessmentBusy = true;
+  /* Keep the Q5 answer exactly as written (for the LMS report in a later stage). */
+  submittedOpenAnswer = document.querySelector('#openAnswer').value;
+  showAssessmentFeedback();
+  checkedAnswerSnapshots = assessmentAnswerSnapshots();
+  lockAssessmentForm();
+  renderAssessmentSummary();
+  assessmentBusy = false;
+}
+/* ========== Assessment - events ========== */
+const submitConfirmDialog = document.querySelector('#submitConfirmDialog');
+document.querySelector('#assessmentForm').addEventListener('submit', event => event.preventDefault());
+document.querySelector('#assessmentForm').addEventListener('input', updateAssessmentReadiness);
+document.querySelector('#assessmentForm').addEventListener('change', updateAssessmentReadiness);
+document.querySelector('#checkAssessment').addEventListener('click', runAssessmentCheck);
+document.querySelector('#submitAssessment').addEventListener('click', requestAssessmentSubmit);
+document.querySelector('#submitConfirmYes').addEventListener('click', () => {
+  submitConfirmDialog.close('confirm');
+  finalizeAssessment();
+});
+document.querySelector('#submitConfirmNo').addEventListener('click', () => submitConfirmDialog.close());
+/* Cancelling (button or Escape) returns focus to the submit button. */
+submitConfirmDialog.addEventListener('close', () => {
+  if (submitConfirmDialog.returnValue !== 'confirm') document.querySelector('#submitAssessment').focus();
+  submitConfirmDialog.returnValue = '';
 });
 /* ========== Initialization ========== */
 /* Render every interactive section once on load, in page order. */
@@ -929,6 +1218,7 @@ renderMaya();
 renderStations();
 renderQuiz();
 renderAssessmentForm();
+updateOpenAnswerCounter();
 
 /* ========== Active section in the navigation bar ========== */
 const navigationLinks = [...document.querySelectorAll('.navbar .nav-link')];

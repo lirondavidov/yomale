@@ -756,7 +756,8 @@ p {
     }
 }
 
-.maya-dialog {
+.maya-dialog,
+.assessment-dialog {
     position: fixed;
     width: min(38rem, calc(100% - 2rem));
     max-width: none;
@@ -774,8 +775,24 @@ p {
     direction: rtl
 }
 
-.maya-dialog::backdrop {
+.maya-dialog::backdrop,
+.assessment-dialog::backdrop {
     background: rgba(7, 27, 75, .58)
+}
+
+/* Submit confirmation dialog (shares the Maya dialog frame above) */
+.assessment-dialog {
+    padding: var(--maya-dialog-pad)
+}
+
+.assessment-dialog h4 {
+    margin: 0 0 1rem
+}
+
+.assessment-dialog-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem
 }
 
 .maya-dialog h4 {
@@ -1130,6 +1147,11 @@ p {
     border-right: 5px solid #9f2525
 }
 
+/* Neutral feedback for the unscored open question (neither correct nor wrong) */
+.feedback.neutral {
+    background: #eef2f8;
+}
+
 .quiz-controls {
     display: flex;
     justify-content: space-between;
@@ -1138,6 +1160,7 @@ p {
 }
 
 .quiz-controls .btn,
+#checkAssessment,
 #submitAssessment {
     border-color: var(--navy);
     background: var(--white);
@@ -1145,34 +1168,32 @@ p {
 }
 
 .quiz-controls .btn:hover:not(:disabled),
-#submitAssessment:hover:not(:disabled) {
+#checkAssessment:hover:not([aria-disabled="true"]),
+#submitAssessment:hover:not([aria-disabled="true"]) {
     border-color: var(--navy);
     background: var(--navy);
     color: var(--white);
 }
 
+/* The check/submit buttons use aria-disabled (still focusable), so they share the disabled look */
 .quiz-controls .btn:disabled,
-#submitAssessment:disabled {
+#checkAssessment[aria-disabled="true"],
+#submitAssessment[aria-disabled="true"] {
     border-color: #d1d5db;
     background: #e5e7eb;
     color: #6b7280;
     opacity: 1;
+    cursor: not-allowed;
 }
 
 .quiz-controls .btn:focus-visible,
+#checkAssessment:focus-visible,
 #submitAssessment:focus-visible {
     outline: 3px solid var(--teal);
     outline-offset: 3px;
 }
 
-/* ========== Form elements - labels, case box, errors & inputs ========== */
-.form-block legend, .form-label {
-    font-family: AlmoniZar;
-    font-size: 1.45rem;
-    color: var(--navy);
-    margin-bottom: .8rem
-}
-
+/* ========== Form elements - case box, errors & inputs ========== */
 .case-box {
     padding: 1.5rem;
     margin-bottom: 1.5rem;
@@ -1216,16 +1237,7 @@ blockquote {
     box-shadow: 0 0 0 3px #005fcc44
 }
 
-.completion {
-    text-align: center;
-    margin-top: 1rem
-}
-
 /* Part D assessment form */
-.assessment-name-field {
-    margin-bottom: 1.5rem;
-}
-
 .assessment-question {
     margin: 2rem 0;
     padding: 0;
@@ -1278,6 +1290,56 @@ blockquote {
 
 .assessment-question .field-error {
     margin-top: .75rem;
+}
+
+/* Assessment parts (A: new case, B: Maya) and the open question 5 */
+.assessment-part-title {
+    margin-bottom: 1rem;
+}
+
+.assessment-part {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 2px solid #e2e7ee;
+}
+
+.assessment-open-label {
+    display: block;
+    margin-bottom: .5rem;
+    color: var(--navy);
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.assessment-open-hint {
+    margin-bottom: .75rem;
+}
+
+/* Counter row under the textarea: characters on the right (start in RTL), word and concept goals on the left */
+.assessment-open-counter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem 1.25rem;
+    margin: .5rem 0 0;
+    font-size: 1rem;
+}
+
+.open-counter-goals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.25rem;
+}
+
+.open-counter-item.is-complete {
+    color: #1d6b38;
+    font-weight: 700;
+}
+
+/* Character counter at the 255 limit */
+.open-counter-item.is-max {
+    color: #861d1d;
+    font-weight: 700;
 }
 
 .assessment-sort-board {
@@ -1465,54 +1527,68 @@ blockquote {
     box-shadow: 0 4px 12px rgba(7,27,75,.18);
 }
 
-.assessment-feedback-item {
-    margin: 1.25rem 0;
-    padding: 1rem;
-    border: 1px solid #e2e7ee;
-    border-radius: .8rem;
+/* Feedback shown under each question after "check" / "submit" */
+.question-feedback {
+    margin-top: 1rem;
 }
 
-.assessment-feedback-item h4 {
-    font-size: 1.1rem;
+/* Full width of the question (the Q5 box is a paragraph, otherwise limited by the global p max-width) */
+.question-feedback .feedback {
+    max-width: none;
+    margin: 0;
 }
 
-.assessment-answer {
-    overflow-wrap: anywhere;
+/* Status title inside the feedback box of questions 1–4, above the feedback text */
+.question-feedback-status {
+    margin: 0 0 .35rem;
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.question-feedback-text {
+    margin: 0;
+}
+
+/* Check / submit area: the two buttons */
+.assessment-actions {
+    margin-top: 2rem;
+}
+
+.assessment-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+/* Closing message after the final submission, inside the assessment form under the questions.
+   Regular weight; only the score is bold (strong). */
+.assessment-completion {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border-radius: .9rem;
+    background: #eef2f8; /* light blue */
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 400;
+}
+
+.assessment-completion-text {
+    margin: 0 0 .35rem;
+}
+
+.assessment-completion-score {
+    margin: 0;
+}
+
+.assessment-completion:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 3px;
 }
 
 .feedback.partial {
     padding: 1rem;
     border-inline-start: 4px solid var(--yellow);
     background: #fff8e8;
-}
-
-.assessment-submission-success {
-    margin-bottom: 1rem;
-    padding: .8rem 1rem;
-    border-radius: .65rem;
-    color: #205b3b;
-    background: #e9f6ee;
-    font-weight: 700;
-}
-
-.assessment-score {
-    margin: 1.5rem 0;
-    padding: 1.25rem;
-    border-radius: .85rem;
-    background: var(--cream);
-}
-
-.assessment-status {
-    font-size: 1.25rem;
-    font-weight: 700;
-}
-
-.assessment-status.passed {
-    color: #287a4d;
-}
-
-.assessment-status.failed {
-    color: #a33c36;
 }
 
 @media (max-width: 767.98px) {
