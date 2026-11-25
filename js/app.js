@@ -1141,7 +1141,7 @@ function runAssessmentCheck() {
   showAssessmentFeedback();
   checkedAnswerSnapshots = assessmentAnswerSnapshots();
   updateAssessmentReadiness();
-  saveLmsProgress();
+  reportCheckSave(saveLmsProgress());
   /* Jump to the first question; focus moves to it, and screen readers read its title and feedback
      (the question is described by its feedback). */
   const firstQuestion = document.querySelector('#assessmentQuestion0');
@@ -1181,6 +1181,8 @@ function renderAssessmentSummary(moveFocus = true, headline = 'הטופס נשל
   score.textContent = `הציון שלך – ${Math.round((points / 4) * 100)} מתוך 100`;
   scoreLine.append(score, `. ${passed ? 'עברת' : 'לא עברת'} את הלומדה.${scoreNote ? ` ${scoreNote}` : ''}`);
   completion.replaceChildren(feedbackParagraph('assessment-completion-text', headline), scoreLine);
+  /* Inside Moodle, below a failing score: how to try again (a new attempt in the LMS). */
+  if (lms.connected && !passed) completion.append(feedbackParagraph('assessment-completion-retry', LMS_MESSAGES.retry));
   completion.hidden = false;
   if (moveFocus) completion.focus();
 }
@@ -1260,7 +1262,13 @@ const lms = {
   localWriteBlocked: false,
   /* Result of the last server save (null: none yet), for the save messages of a later stage. */
   lastServerSave: null,
-  pendingState: null
+  pendingState: null,
+  /* lesson_status read at launch (a passed attempt is never changed to failed). */
+  statusAtLaunch: '',
+  /* Time the session started, for cmi.core.session_time. */
+  launchTime: 0,
+  /* True once the session was ended (quit): no more calls to the LMS. */
+  terminated: false
 };
 const LMS_STATE_VERSION = 1;
 const DRAFT_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
@@ -1276,7 +1284,10 @@ const LMS_MESSAGES = {
   outside: 'היחידה פתוחה מחוץ למערכת הלמידה, ולכן התשובות והציון לא יישמרו.',
   outsideFinished: 'סיימת את ההערכה. התשובות לא נשמרו במערכת הלמידה.',
   outsideScoreNote: 'הציון לא דווח למערכת הלמידה.',
+  retry: 'כדי לנסות שוב, אפשר להתחיל ניסיון חדש ביחידה במערכת הלמידה.',
   alreadySubmitted: 'הטופס כבר נשלח.',
+  checkFailedKept: 'הבדיקה לא נשמרה במערכת הלמידה. התשובות נשמרו במכשיר הזה.',
+  checkFailed: 'הבדיקה לא נשמרה במערכת הלמידה.',
   submitReported: 'מערכת הלמידה דיווחה שהתשובות נשמרו.',
   submitFailedKept:
     'הטופס לא נשלח: מערכת הלמידה לא אישרה את שמירתו. התשובות נשמרו במכשיר הזה. כדי לשלוח, צאו מהיחידה, היכנסו מחדש ושלחו שוב. אם ההודעה חוזרת, פנו לצוות ההדרכה.',
@@ -1297,7 +1308,7 @@ function lmsGet(element) {
 }
 /* Saving is allowed only in a normal launch (review and browse modes never write). */
 function lmsCanWrite() {
-  return lms.connected && lms.mode === 'normal';
+  return lms.connected && !lms.terminated && lms.mode === 'normal';
 }
 /* The activity id (context id) in a Moodle package URL: /pluginfile.php/{id}/mod_scorm/content/... or, when the
    site does not use slash arguments, pluginfile.php?file=/{id}/mod_scorm/content/... A pluginfile URL without
@@ -1371,16 +1382,126 @@ function stateHasAnswers(state) {
 function lmsServerWriteAllowed() {
   return lmsCanWrite() && !lms.serverWriteBlocked && !!lms.attemptId;
 }
-/* Writes the state to suspend_data and commits. Returns true only when both calls reported success (a failure
-   is never counted as saved). */
-function saveLmsState(state) {
+/* ========== Moodle - interactions (cmi.interactions.n) ========== */
+/* Option index 0–3 -> letter a–d (questions 1–3: the option order in assessmentItems; question 4: the category,
+   a = known from the case, b = needs checking). */
+function interactionLetter(index) {
+  return 'abcd'.charAt(index);
+}
+/* Local time of the report, HH:MM:SS (CMITime). */
+function interactionTime() {
+  const now = new Date();
+  return [now.getHours(), now.getMinutes(), now.getSeconds()].map(value => String(value).padStart(2, '0')).join(':');
+}
+/* The five records of one event, as in the spec's mapping table (part 4): id prefix r{round}_c{check}_ for a
+   check and r{round}_final_ for the submission. The result of questions 1–4 comes from the existing feedback
+   ("correct" only when fully correct; a partial answer is reported as wrong). Question 5 is not scored: the text
+   in the field on a check, submittedOpenAnswer on the submission, always neutral. Every student_response is cut
+   to 255 characters as a safeguard (the form already limits question 5). */
+function buildInteractionRecords(isFinal) {
+  const prefix = isFinal ? `r${lms.round}_final_` : `r${lms.round}_c${assessmentCheckCount}_`,
+    feedback = assessmentFeedback(),
+    time = interactionTime(),
+    q1 = document.querySelector('[name="assessmentAnswer0"]:checked'),
+    q2 = [...document.querySelectorAll('[name="assessmentAnswer1"]:checked')]
+      .map(input => interactionLetter(Number(input.value)))
+      .sort()
+      .join(','),
+    q3 = assessmentOrder.map(interactionLetter).join(','),
+    q4 = assessmentClassifyResult()
+      .choices.map((choice, s) => `${s + 1}.${interactionLetter(choice)}`)
+      .join(','),
+    q5 = isFinal ? submittedOpenAnswer : document.querySelector('#openAnswer').value;
+  const scored = (id, type, pattern, response, item) => ({
+    id: prefix + id,
+    type,
+    pattern,
+    weighting: '1',
+    response,
+    result: item.correct ? 'correct' : 'wrong',
+    time
+  });
+  return [
+    scored('q1_barrier', 'choice', 'b', q1 ? interactionLetter(Number(q1.value)) : '', feedback[0]),
+    scored('q2_adjustments', 'choice', 'a,c', q2, feedback[1]),
+    scored('q3_order', 'sequencing', 'a,b,c,d', q3, feedback[2]),
+    scored('q4_known_or_check', 'matching', '1.b,2.a,3.b,4.a,5.b', q4, feedback[3]),
+    { id: `${prefix}q5_maya_open`, type: 'fill-in', pattern: null, weighting: '0', response: q5, result: 'neutral', time }
+  ].map(record => ({ ...record, response: record.response.slice(0, 255) }));
+}
+/* Writes the records after the existing ones: index n = cmi.interactions._count, read just before writing.
+   Field order per record: id, type, correct_responses.0.pattern (not for question 5), weighting,
+   student_response, result, time. Stops at the first failure (no commit follows; fields already written are
+   not undone). Returns true when every field was accepted. */
+function writeInteractions(records) {
+  const countText = lmsGet('cmi.interactions._count'),
+    start = Number(countText);
+  if (countText === null || countText === '' || !Number.isInteger(start) || start < 0) {
+    console.warn('Yomale: cmi.interactions._count could not be read, LMS error', pipwerks.SCORM.debug.getCode());
+    return false;
+  }
+  for (const [offset, record] of records.entries()) {
+    const base = `cmi.interactions.${start + offset}.`;
+    const fields = [
+      ['id', record.id],
+      ['type', record.type],
+      ...(record.pattern === null ? [] : [['correct_responses.0.pattern', record.pattern]]),
+      ['weighting', record.weighting],
+      ['student_response', record.response],
+      ['result', record.result],
+      ['time', record.time]
+    ];
+    for (const [name, value] of fields) {
+      if (!pipwerks.SCORM.set(base + name, value)) {
+        console.warn(`Yomale: ${base + name} was not saved, LMS error`, pipwerks.SCORM.debug.getCode());
+        return false;
+      }
+    }
+  }
+  return true;
+}
+/* Score and status of the submission (spec part 5): score.raw is the score out of 100, rounded as on the result
+   screen, with min 0 and max 100; passed / failed is decided by the points (3 or more of 4 = passed), not by the
+   rounded number. A status of passed read at launch is never changed to failed in the same attempt. */
+function finalScoreFields() {
+  const points = assessmentScore(),
+    status = points >= 3 ? 'passed' : 'failed',
+    fields = [
+      ['cmi.core.score.raw', String(Math.round((points / 4) * 100))],
+      ['cmi.core.score.min', '0'],
+      ['cmi.core.score.max', '100']
+    ];
+  if (!(status === 'failed' && lms.statusAtLaunch === 'passed')) fields.push(['cmi.core.lesson_status', status]);
+  return fields;
+}
+/* Writes data model fields in order; stops at the first failure (with the field name and error code). */
+function writeLmsFields(fields) {
+  for (const [name, value] of fields) {
+    if (!pipwerks.SCORM.set(name, value)) {
+      console.warn(`Yomale: ${name} was not saved, LMS error`, pipwerks.SCORM.debug.getCode());
+      return false;
+    }
+  }
+  return true;
+}
+/* Writes the state to suspend_data and commits, all in one commit, in this order: interactions (when given),
+   other fields (the score and status of the submission, when given), suspend_data, commit. Returns true only
+   when every call reported success (a failure is never counted as saved). At the first failure nothing more is
+   written and no commit is made for this event. */
+function saveLmsState(state, records = null, fields = null) {
   if (!lmsServerWriteAllowed()) return false;
   const next = lms.serverSeq + 1;
-  const saved =
-    pipwerks.SCORM.set('cmi.suspend_data', JSON.stringify({ ...state, s: next })) && pipwerks.SCORM.save();
+  let saved = (!records || writeInteractions(records)) && (!fields || writeLmsFields(fields));
+  if (saved && !pipwerks.SCORM.set('cmi.suspend_data', JSON.stringify({ ...state, s: next }))) {
+    console.warn('Yomale: cmi.suspend_data was not saved, LMS error', pipwerks.SCORM.debug.getCode());
+    saved = false;
+  }
+  if (saved && !pipwerks.SCORM.save()) {
+    console.warn('Yomale: LMSCommit failed, LMS error', pipwerks.SCORM.debug.getCode());
+    saved = false;
+  }
   lms.lastServerSave = saved;
   if (saved) lms.serverSeq = next;
-  else console.warn('Yomale: suspend_data was not saved, LMS error', pipwerks.SCORM.debug.getCode());
   return saved;
 }
 /* Local copy: one entry per site, activity and Moodle user (no name is stored). Storage can be blocked
@@ -1430,11 +1551,28 @@ function saveAssessmentDraft() {
    even after a reported success (Moodle can report success for a save that did not arrive): it is removed on a
    later launch, once the server state shows the submission. It is kept as not submitted, so the answers can be
    restored and sent again. */
+/* "attempted" is true when a server save was tried (not blocked), so a failure message is shown only then. The
+   five interactions of the event (check or submission) are written in the same commit as suspend_data; the
+   submission also writes the score and status. */
 function saveLmsProgress(submitted = false) {
-  if (!lms.draftEnabled || !lmsCanWrite()) return { saved: false, kept: false };
-  const saved = saveLmsState(currentAssessmentState(submitted));
+  if (!lms.draftEnabled || !lmsCanWrite()) return { attempted: false, saved: false, kept: false };
+  const attempted = lmsServerWriteAllowed();
+  const saved =
+    attempted &&
+    saveLmsState(
+      currentAssessmentState(submitted),
+      buildInteractionRecords(submitted),
+      submitted ? finalScoreFields() : null
+    );
   const kept = writeAssessmentDraft({ ...currentAssessmentState(), sub: false });
-  return { saved, kept };
+  return { attempted, saved, kept };
+}
+/* After a check: a message when the save was tried and failed; it is removed after a successful check. */
+function reportCheckSave(save) {
+  hideSessionStatus(LMS_MESSAGES.checkFailedKept);
+  hideSessionStatus(LMS_MESSAGES.checkFailed);
+  if (save.attempted && !save.saved)
+    showSessionStatus(save.kept ? LMS_MESSAGES.checkFailedKept : LMS_MESSAGES.checkFailed);
 }
 /* ========== Moodle - restoring answers ========== */
 /* Puts the saved answers (one string per question) back into the form. */
@@ -1494,11 +1632,23 @@ function resetAssessmentForm() {
   checkedAnswerSnapshots = null;
   updateAssessmentReadiness();
 }
-/* Message line at the top of the form; a second message is added after the first. */
+/* Message line at the top of the form, a polite live region (role="status", aria-atomic="false",
+   aria-relevant="additions"): every message is its own element, added or removed on its own, so a new message
+   is announced without reading the others again, and focus does not move. The area stays in the page even when
+   empty (collapsed by CSS), since a region that appears together with its content is often not announced. */
+function sessionStatusItem(text) {
+  return [...document.querySelector('#assessmentSessionStatus').children].find(item => item.dataset.message === text);
+}
 function showSessionStatus(text) {
-  const status = document.querySelector('#assessmentSessionStatus');
-  status.textContent = status.hidden || !status.textContent ? text : `${status.textContent} ${text}`;
-  status.hidden = false;
+  if (sessionStatusItem(text)) return;
+  const status = document.querySelector('#assessmentSessionStatus'),
+    item = document.createElement('span');
+  item.dataset.message = text;
+  item.textContent = status.children.length ? ` ${text}` : text;
+  status.append(item);
+}
+function hideSessionStatus(text) {
+  sessionStatusItem(text)?.remove();
 }
 /* Locked view. Review mode: what the server holds, with the review message. A submitted attempt: the answers,
    their feedback and the score; "already sent" only when there are no answers to show. */
@@ -1631,6 +1781,7 @@ function startLmsSession() {
   /* The wrapper would set "incomplete" and commit right at connection, before suspend_data is read. The unit
      does it itself below, only when writing is allowed. */
   pipwerks.SCORM.handleCompletionStatus = false;
+  lms.launchTime = Date.now();
   const apiFound = !!pipwerks.SCORM.API.getHandle();
   if (!pipwerks.SCORM.init()) {
     /* Opened from Moodle but not connected: not treated as working outside Moodle; nothing is saved. */
@@ -1652,7 +1803,7 @@ function startLmsSession() {
     suspendReadOk = pipwerks.SCORM.debug.getCode() === 0,
     server = suspendReadOk ? parseAssessmentState(suspendText) : null,
     unrecognized = suspendReadOk && suspendText !== '' && !server,
-    status = lmsGet('cmi.core.lesson_status') || '',
+    status = (lms.statusAtLaunch = lmsGet('cmi.core.lesson_status') || ''),
     submittedStatus = status === 'passed' || status === 'failed';
 
   /* Review / browse: a locked view of what the server holds, no dialog and no writing. */
@@ -1757,6 +1908,30 @@ function startLmsSession() {
   }
   startNewAttempt();
 }
+/* ========== Moodle - end of the session ========== */
+/* Elapsed time as CMITimespan HHHH:MM:SS. */
+function formatSessionTime(milliseconds) {
+  const total = Math.max(0, Math.floor(milliseconds / 1000)),
+    hours = Math.min(9999, Math.floor(total / 3600));
+  return `${String(hours).padStart(4, '0')}:${String(Math.floor((total % 3600) / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+/* Runs once (pagehide, with beforeunload as a backup). Normal launch: session_time, then quit. Review / browse:
+   quit only (the wrapper itself writes cmi.core.exit and commits inside quit). Writing blocked (unknown mode, or
+   suspend_data not read / not recognized): no call at all, since quit itself writes. Outside Moodle or after a
+   failed connection: nothing to end. cmi.core.exit is left to the wrapper (suspend unless passed or completed,
+   otherwise logout). After this, no call reaches the LMS. */
+let lmsSessionEnded = false;
+function endLmsSession() {
+  if (lmsSessionEnded) return;
+  lmsSessionEnded = true;
+  if (!lms.connected || lms.serverWriteBlocked) return;
+  lms.terminated = true;
+  if (lms.mode === 'normal' && !pipwerks.SCORM.set('cmi.core.session_time', formatSessionTime(Date.now() - lms.launchTime)))
+    console.warn('Yomale: cmi.core.session_time was not saved, LMS error', pipwerks.SCORM.debug.getCode());
+  if (!pipwerks.SCORM.quit()) console.warn('Yomale: LMSFinish failed, LMS error', pipwerks.SCORM.debug.getCode());
+}
+window.addEventListener('pagehide', endLmsSession);
+window.addEventListener('beforeunload', endLmsSession);
 /* ========== Initialization ========== */
 /* Render every interactive section once on load, in page order. */
 renderPeople();

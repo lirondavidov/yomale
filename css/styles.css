@@ -1627,6 +1627,10 @@ blockquote {
     margin: 0;
 }
 
+.assessment-completion-retry {
+    margin: .35rem 0 0;
+}
+
 /* Session message at the top of the form (answers restored, review mode) */
 .assessment-session-status {
     max-width: none;
@@ -1634,6 +1638,14 @@ blockquote {
     padding: .8rem 1rem;
     border-radius: .7rem;
     background: #eef2f8;
+}
+
+/* With no message the area stays in the page (so a new message is announced by screen readers) but takes no
+   space */
+.assessment-session-status:empty {
+    margin: 0;
+    padding: 0;
+    background: none;
 }
 
 .assessment-session-status:focus-visible,
