@@ -1171,7 +1171,7 @@ function lockAssessmentForm() {
 }
 /* Closing message inside the assessment form, under the questions: the score out of 100 (rounded for display;
    the exact value is kept for the LMS in a later stage) and only the pass or fail sentence that applies. */
-function renderAssessmentSummary(moveFocus = true, headline = 'הטופס נשלח בהצלחה!') {
+function renderAssessmentSummary(moveFocus = true, headline = 'הטופס נשלח בהצלחה!', scoreNote = '') {
   const points = assessmentScore(),
     passed = points >= 3,
     completion = document.querySelector('#assessmentCompletion');
@@ -1179,7 +1179,7 @@ function renderAssessmentSummary(moveFocus = true, headline = 'הטופס נשל
     score = document.createElement('strong');
   scoreLine.className = 'assessment-completion-score';
   score.textContent = `הציון שלך – ${Math.round((points / 4) * 100)} מתוך 100`;
-  scoreLine.append(score, `. ${passed ? 'עברת' : 'לא עברת'} את הלומדה.`);
+  scoreLine.append(score, `. ${passed ? 'עברת' : 'לא עברת'} את הלומדה.${scoreNote ? ` ${scoreNote}` : ''}`);
   completion.replaceChildren(feedbackParagraph('assessment-completion-text', headline), scoreLine);
   completion.hidden = false;
   if (moveFocus) completion.focus();
@@ -1211,7 +1211,8 @@ function finalizeAssessment() {
   if ((lms.connected || lms.connectionFailed) && !save.saved) renderSubmitFailure(save.kept);
   /* Moodle reported the save; the unit cannot verify that it arrived, so the wording says only that. */
   else if (lms.connected) renderAssessmentSummary(true, LMS_MESSAGES.submitReported);
-  else renderAssessmentSummary();
+  /* Outside Moodle: the local score, with a note that nothing was saved or reported. */
+  else renderAssessmentSummary(true, LMS_MESSAGES.outsideFinished, LMS_MESSAGES.outsideScoreNote);
   assessmentBusy = false;
 }
 /* ========== Assessment - events ========== */
@@ -1271,6 +1272,10 @@ const LMS_MESSAGES = {
   unboundCopy:
     'במכשיר הזה נמצאו תשובות מכניסה קודמת שבה החיבור למערכת הלמידה לא אומת. לא ניתן לשייך אותן בבטחה לניסיון הזה, ולכן הן לא שוחזרו.',
   review: 'הטופס פתוח לצפייה בלבד. לא ניתן לערוך תשובות או לשמור שינויים.',
+  browse: 'תצוגה מקדימה: הלומדה מוצגת לצפייה בלבד, והתשובות לא נשמרות.',
+  outside: 'היחידה פתוחה מחוץ למערכת הלמידה, ולכן התשובות והציון לא יישמרו.',
+  outsideFinished: 'סיימת את ההערכה. התשובות לא נשמרו במערכת הלמידה.',
+  outsideScoreNote: 'הציון לא דווח למערכת הלמידה.',
   alreadySubmitted: 'הטופס כבר נשלח.',
   submitReported: 'מערכת הלמידה דיווחה שהתשובות נשמרו.',
   submitFailedKept:
@@ -1505,15 +1510,33 @@ function showLockedAssessment(state, reviewMode) {
     lockAssessmentForm();
     renderAssessmentSummary(false);
   } else lockAssessmentForm();
-  if (reviewMode) showSessionStatus(LMS_MESSAGES.review);
+  if (reviewMode) showLmsNotice(lms.mode === 'browse' ? LMS_MESSAGES.browse : LMS_MESSAGES.review);
   else if (!hasAnswers) showSessionStatus(LMS_MESSAGES.alreadySubmitted);
+}
+/* ========== Moodle - greeting and status notice at the top of the page ========== */
+/* Status notice under the greeting (outside Moodle, review, browse); plain text only. */
+function showLmsNotice(text) {
+  const notice = document.querySelector('#lmsStatusNotice');
+  notice.textContent = text;
+  notice.hidden = false;
+}
+/* Greeting shown on every page load: with the first name only when connected to Moodle and the launch mode is
+   known; otherwise the general greeting. Outside Moodle (not a failed Moodle launch) the notice says that
+   nothing is saved. */
+function renderLmsHeader() {
+  document.querySelector('#learnerGreeting').textContent = lms.firstName
+    ? `שלום, ${lms.firstName}! טוב שבאת.`
+    : 'שלום, טוב שבאת!';
+  if (!lms.connected && !lms.connectionFailed) showLmsNotice(LMS_MESSAGES.outside);
 }
 /* ========== Moodle - resume dialog ========== */
 const resumeDialog = document.querySelector('#resumeDialog'),
   restartConfirmDialog = document.querySelector('#restartConfirmDialog');
 function openResumeDialog(state) {
   lms.pendingState = state;
-  document.querySelector('#resumeTitle').textContent = lms.firstName ? `ברוך שובך, ${lms.firstName}!` : 'ברוך שובך!';
+  document.querySelector('#resumeTitle').textContent = lms.firstName
+    ? `${lms.firstName}, טוב לראות אותך שוב!`
+    : 'טוב לראות אותך שוב!';
   showResumeDialog();
 }
 /* Focus is set explicitly: on page load the browser may skip autofocus (for example when the URL has a #). */
@@ -1596,7 +1619,14 @@ function continueEmptyState(state) {
   lms.draftEnabled = true;
 }
 function startLmsSession() {
-  if (!window.pipwerks) return;
+  if (!window.pipwerks) {
+    /* The SCORM library did not load: a failed launch when the page is a Moodle package, otherwise outside. */
+    if (insideMoodleUrl()) {
+      lms.connectionFailed = true;
+      showSessionStatus(LMS_MESSAGES.connectionFailed);
+    }
+    return;
+  }
   pipwerks.SCORM.version = '1.2';
   /* The wrapper would set "incomplete" and commit right at connection, before suspend_data is read. The unit
      does it itself below, only when writing is allowed. */
@@ -1630,8 +1660,10 @@ function startLmsSession() {
     showLockedAssessment(server, true);
     return;
   }
-  /* Unknown launch mode: not locked as review; nothing is written to the server or the local copy. */
+  /* Unknown launch mode: not locked as review; nothing is written to the server or the local copy, and the
+     greetings are shown without the name. */
   if (mode === null) {
+    lms.firstName = '';
     lms.serverWriteBlocked = true;
     lms.localWriteBlocked = true;
     showSessionStatus(LMS_MESSAGES.modeUnknown);
@@ -1735,6 +1767,7 @@ renderQuiz();
 renderAssessmentForm();
 updateOpenAnswerCounter();
 startLmsSession();
+renderLmsHeader();
 
 /* ========== Active section in the navigation bar ========== */
 const navigationLinks = [...document.querySelectorAll('.navbar .nav-link')];

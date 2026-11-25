@@ -232,6 +232,23 @@ p {
     letter-spacing: .02em
 }
 
+/* Learner greeting and LMS status notice, between the eyebrow and the main heading */
+.learner-greeting {
+    margin-bottom: .5rem;
+    color: var(--navy);
+    font-size: 1.25rem;
+    font-weight: 500
+}
+
+.lms-status-notice {
+    margin-bottom: 1rem;
+    padding: .6rem .9rem;
+    border-radius: .7rem;
+    background: #eef2f8;
+    color: var(--ink);
+    font-weight: 500
+}
+
 /* ========== Buttons & global focus ring ========== */
 .btn-primary {
     --bs-btn-bg: var(--pink);
