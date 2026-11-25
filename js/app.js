@@ -1076,6 +1076,7 @@ function updateAssessmentReadiness() {
     .querySelector('#checkAssessment')
     .setAttribute('aria-disabled', String(!complete || !assessmentChangedSinceCheck()));
   document.querySelector('#submitAssessment').setAttribute('aria-disabled', String(!complete));
+  saveAssessmentDraft();
 }
 /* ========== Assessment - feedback under each question ========== */
 /* Current answers of questions 1–5, one comparable string per question. */
@@ -1140,6 +1141,7 @@ function runAssessmentCheck() {
   showAssessmentFeedback();
   checkedAnswerSnapshots = assessmentAnswerSnapshots();
   updateAssessmentReadiness();
+  saveLmsProgress();
   /* Jump to the first question; focus moves to it, and screen readers read its title and feedback
      (the question is described by its feedback). */
   const firstQuestion = document.querySelector('#assessmentQuestion0');
@@ -1169,7 +1171,7 @@ function lockAssessmentForm() {
 }
 /* Closing message inside the assessment form, under the questions: the score out of 100 (rounded for display;
    the exact value is kept for the LMS in a later stage) and only the pass or fail sentence that applies. */
-function renderAssessmentSummary() {
+function renderAssessmentSummary(moveFocus = true, headline = 'הטופס נשלח בהצלחה!') {
   const points = assessmentScore(),
     passed = points >= 3,
     completion = document.querySelector('#assessmentCompletion');
@@ -1178,7 +1180,20 @@ function renderAssessmentSummary() {
   scoreLine.className = 'assessment-completion-score';
   score.textContent = `הציון שלך – ${Math.round((points / 4) * 100)} מתוך 100`;
   scoreLine.append(score, `. ${passed ? 'עברת' : 'לא עברת'} את הלומדה.`);
-  completion.replaceChildren(feedbackParagraph('assessment-completion-text', 'הטופס נשלח בהצלחה!'), scoreLine);
+  completion.replaceChildren(feedbackParagraph('assessment-completion-text', headline), scoreLine);
+  completion.hidden = false;
+  if (moveFocus) completion.focus();
+}
+/* The submission was not saved (writing blocked, or Moodle reported a failure): no success message and no score.
+   "Submit" stays locked until the next launch; the local copy (when it could be written) keeps the answers. */
+function renderSubmitFailure(answersKept) {
+  const completion = document.querySelector('#assessmentCompletion');
+  completion.replaceChildren(
+    feedbackParagraph(
+      'assessment-completion-text',
+      answersKept ? LMS_MESSAGES.submitFailedKept : LMS_MESSAGES.submitFailed
+    )
+  );
   completion.hidden = false;
   completion.focus();
 }
@@ -1190,7 +1205,13 @@ function finalizeAssessment() {
   showAssessmentFeedback();
   checkedAnswerSnapshots = assessmentAnswerSnapshots();
   lockAssessmentForm();
-  renderAssessmentSummary();
+  /* Inside Moodle the success message appears only when Moodle reported that the submission was saved. Outside
+     Moodle the form behaves as before. */
+  const save = saveLmsProgress(true);
+  if ((lms.connected || lms.connectionFailed) && !save.saved) renderSubmitFailure(save.kept);
+  /* Moodle reported the save; the unit cannot verify that it arrived, so the wording says only that. */
+  else if (lms.connected) renderAssessmentSummary(true, LMS_MESSAGES.submitReported);
+  else renderAssessmentSummary();
   assessmentBusy = false;
 }
 /* ========== Assessment - events ========== */
@@ -1210,6 +1231,500 @@ submitConfirmDialog.addEventListener('close', () => {
   if (submitConfirmDialog.returnValue !== 'confirm') document.querySelector('#submitAssessment').focus();
   submitConfirmDialog.returnValue = '';
 });
+/* ========== Moodle (SCORM 1.2) - connection and learner ========== */
+/* Session state. Outside Moodle (no SCORM API) "connected" stays false and the form works as before: nothing is
+   saved, nothing is restored and no resume dialog is shown. */
+const lms = {
+  connected: false,
+  /* The unit was opened from Moodle (SCORM API found, or a Moodle package URL) but the connection failed. */
+  connectionFailed: false,
+  mode: '',
+  studentId: '',
+  firstName: '',
+  draftKey: '',
+  /* '' while the attempt is unknown (the server state could not be read or was not recognized). */
+  attemptId: '',
+  round: 1,
+  /* Number of the last server state this launch knows (read or written). It orders the local copy against the
+     server without relying on device clocks. */
+  serverSeq: 0,
+  /* True once the attempt id was read back from the server (suspend_data) on some launch. */
+  attemptConfirmed: false,
+  /* Local saving of answers is off until the learner answers the resume dialog. */
+  draftEnabled: false,
+  /* True when the server state could not be read or recognized, or the launch mode is unknown: nothing is
+     written to the server on this launch, so data that could not be read is never overwritten. */
+  serverWriteBlocked: false,
+  /* True when the launch mode is unknown: the local copy is neither written nor removed. */
+  localWriteBlocked: false,
+  /* Result of the last server save (null: none yet), for the save messages of a later stage. */
+  lastServerSave: null,
+  pendingState: null
+};
+const LMS_STATE_VERSION = 1;
+const DRAFT_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+const LMS_MESSAGES = {
+  connectionFailed: 'לא ניתן היה להתחבר למערכת הלמידה, ולכן התשובות לא יישמרו.',
+  modeUnknown: 'לא ניתן היה לקבל ממערכת הלמידה את פרטי הכניסה, ולכן התשובות לא יישמרו בכניסה הזאת.',
+  readFailed: 'החיבור למערכת הלמידה לא אומת, ולכן לא ניתן להבטיח שהתשובות יישמרו.',
+  unrecognized: 'המידע השמור במערכת הלמידה לא זוהה, ולכן התשובות לא יישמרו בה בכניסה הזאת.',
+  unboundCopy:
+    'במכשיר הזה נמצאו תשובות מכניסה קודמת שבה החיבור למערכת הלמידה לא אומת. לא ניתן לשייך אותן בבטחה לניסיון הזה, ולכן הן לא שוחזרו.',
+  review: 'הטופס פתוח לצפייה בלבד. לא ניתן לערוך תשובות או לשמור שינויים.',
+  alreadySubmitted: 'הטופס כבר נשלח.',
+  submitReported: 'מערכת הלמידה דיווחה שהתשובות נשמרו.',
+  submitFailedKept:
+    'הטופס לא נשלח: מערכת הלמידה לא אישרה את שמירתו. התשובות נשמרו במכשיר הזה. כדי לשלוח, צאו מהיחידה, היכנסו מחדש ושלחו שוב. אם ההודעה חוזרת, פנו לצוות ההדרכה.',
+  submitFailed: 'הטופס לא נשלח: מערכת הלמידה לא אישרה את שמירתו. אם ההודעה חוזרת, פנו לצוות ההדרכה.'
+};
+/* First name only: Moodle sends "Last, First" (SCORM 1.2 standard mode) or "First Last". An empty value or the
+   wrapper's "null" / "undefined" outside Moodle gives no name, and the greeting is shown without it. */
+function lmsFirstName(fullName) {
+  const name = String(fullName ?? '').trim();
+  if (!name || name === 'null' || name === 'undefined') return '';
+  if (name.includes(',')) return name.slice(name.indexOf(',') + 1).trim();
+  return name.split(/\s+/)[0];
+}
+/* Reads one value. Returns null when the LMS reports an error (pipwerks returns a string even then). */
+function lmsGet(element) {
+  const value = pipwerks.SCORM.get(element);
+  return pipwerks.SCORM.debug.getCode() === 0 ? value : null;
+}
+/* Saving is allowed only in a normal launch (review and browse modes never write). */
+function lmsCanWrite() {
+  return lms.connected && lms.mode === 'normal';
+}
+/* The activity id (context id) in a Moodle package URL: /pluginfile.php/{id}/mod_scorm/content/... or, when the
+   site does not use slash arguments, pluginfile.php?file=/{id}/mod_scorm/content/... A pluginfile URL without
+   it gives '' (no local copy, so activities are never mixed); any other URL uses the page path. */
+function lmsContextId() {
+  const inPath = location.pathname.match(/\/pluginfile\.php\/(\d+)\/mod_scorm\/content\//);
+  if (inPath) return inPath[1];
+  const file = new URLSearchParams(location.search).get('file');
+  const inQuery = file && file.match(/^\/(\d+)\/mod_scorm\/content\//);
+  if (inQuery) return inQuery[1];
+  return /pluginfile\.php/.test(location.pathname) ? '' : location.pathname;
+}
+/* True when the page was opened as a Moodle SCORM package. */
+function insideMoodleUrl() {
+  return /\/mod_scorm\/content\//.test(location.pathname + (new URLSearchParams(location.search).get('file') || ''));
+}
+function newAttemptId() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+/* ========== Moodle - saved state (suspend_data) and local copy (localStorage) ========== */
+/* One state object, kept in suspend_data on the server and as a local copy on this device:
+   a = attempt id, s = number of the server state (it grows by one on every server save; a local copy keeps the
+   number of the server state it is based on), r = round (restarts), n = checks done, ans = current answers,
+   chk = answers at the last check, sub = submitted, t = time of saving (only for the 30-day expiry of the local
+   copy). Answers use the same per-question strings as the snapshots. */
+function currentAssessmentState(submitted = false) {
+  return {
+    v: LMS_STATE_VERSION,
+    a: lms.attemptId,
+    s: lms.serverSeq,
+    r: lms.round,
+    n: assessmentCheckCount,
+    ans: assessmentAnswerSnapshots(),
+    chk: checkedAnswerSnapshots,
+    sub: submitted || assessmentLocked,
+    t: Date.now()
+  };
+}
+/* Accepts only a well-formed state of this version (anything else is treated as not recognized). A local copy
+   may have no attempt id ('' = made while the attempt was unknown). */
+function parseAssessmentState(text, allowUnknownAttempt = false) {
+  try {
+    const state = JSON.parse(text);
+    const isAnswers = list => Array.isArray(list) && list.length === 5 && list.every(item => typeof item === 'string');
+    const isCount = value => Number.isInteger(value) && value >= 0;
+    if (
+      state &&
+      state.v === LMS_STATE_VERSION &&
+      typeof state.a === 'string' &&
+      (/^[0-9a-f]{16}$/.test(state.a) || (allowUnknownAttempt && state.a === '')) &&
+      (state.s === undefined || isCount(state.s)) &&
+      (state.r === undefined || isCount(state.r)) &&
+      isCount(state.n) &&
+      isAnswers(state.ans) &&
+      (state.chk === null || isAnswers(state.chk))
+    )
+      return { ...state, s: state.s ?? 0, r: state.r || 1 };
+  } catch (error) {
+    /* not JSON */
+  }
+  return null;
+}
+/* True when at least one question has an answer (right after "start over" there are none, so no dialog). */
+function stateHasAnswers(state) {
+  return !!state && state.ans.some(answer => answer.replace(/,/g, '') !== '');
+}
+/* Every write to the server goes through here: only in a normal launch, with a known attempt, and never after
+   the server state could not be read or recognized. */
+function lmsServerWriteAllowed() {
+  return lmsCanWrite() && !lms.serverWriteBlocked && !!lms.attemptId;
+}
+/* Writes the state to suspend_data and commits. Returns true only when both calls reported success (a failure
+   is never counted as saved). */
+function saveLmsState(state) {
+  if (!lmsServerWriteAllowed()) return false;
+  const next = lms.serverSeq + 1;
+  const saved =
+    pipwerks.SCORM.set('cmi.suspend_data', JSON.stringify({ ...state, s: next })) && pipwerks.SCORM.save();
+  lms.lastServerSave = saved;
+  if (saved) lms.serverSeq = next;
+  else console.warn('Yomale: suspend_data was not saved, LMS error', pipwerks.SCORM.debug.getCode());
+  return saved;
+}
+/* Local copy: one entry per site, activity and Moodle user (no name is stored). Storage can be blocked
+   (private mode, settings), so every access is guarded. */
+function readAssessmentDraft() {
+  if (!lms.draftKey) return null;
+  try {
+    const text = localStorage.getItem(lms.draftKey);
+    if (!text) return null;
+    const draft = parseAssessmentState(text, true);
+    const confirmed = JSON.parse(text).confirmed === true;
+    if (!draft || !Number.isFinite(draft.t) || Date.now() - draft.t > DRAFT_MAX_AGE) {
+      localStorage.removeItem(lms.draftKey);
+      return null;
+    }
+    return { ...draft, confirmed };
+  } catch (error) {
+    return null;
+  }
+}
+/* Returns true when the copy was written. */
+function writeAssessmentDraft(state) {
+  if (!lms.draftKey || lms.localWriteBlocked) return false;
+  try {
+    localStorage.setItem(lms.draftKey, JSON.stringify({ ...state, confirmed: lms.attemptConfirmed }));
+    return true;
+  } catch (error) {
+    /* storage unavailable: restoring then relies on the server only */
+    return false;
+  }
+}
+function removeAssessmentDraft() {
+  if (!lms.draftKey || lms.localWriteBlocked) return;
+  try {
+    localStorage.removeItem(lms.draftKey);
+  } catch (error) {
+    /* storage unavailable */
+  }
+}
+/* Every change between checks is kept only on this device (called on each answer change). */
+function saveAssessmentDraft() {
+  if (!lms.draftEnabled || !lmsCanWrite() || assessmentLocked) return;
+  writeAssessmentDraft(currentAssessmentState());
+}
+/* After a check or the final submission: the state goes to the server and to the local copy. Returns whether
+   the server reported the save and whether the local copy was written. The local copy is never removed here,
+   even after a reported success (Moodle can report success for a save that did not arrive): it is removed on a
+   later launch, once the server state shows the submission. It is kept as not submitted, so the answers can be
+   restored and sent again. */
+function saveLmsProgress(submitted = false) {
+  if (!lms.draftEnabled || !lmsCanWrite()) return { saved: false, kept: false };
+  const saved = saveLmsState(currentAssessmentState(submitted));
+  const kept = writeAssessmentDraft({ ...currentAssessmentState(), sub: false });
+  return { saved, kept };
+}
+/* ========== Moodle - restoring answers ========== */
+/* Puts the saved answers (one string per question) back into the form. */
+function applyAssessmentAnswers(answers) {
+  document.querySelectorAll('#assessmentForm input[type="radio"], #assessmentForm input[type="checkbox"]').forEach(input => {
+    input.checked = false;
+  });
+  const q1 = document.querySelector(`[name="assessmentAnswer0"][value="${CSS.escape(answers[0])}"]`);
+  if (q1) q1.checked = true;
+  answers[1]
+    .split(',')
+    .filter(Boolean)
+    .forEach(value => {
+      const input = document.querySelector(`[name="assessmentAnswer1"][value="${CSS.escape(value)}"]`);
+      if (input) input.checked = true;
+    });
+  const order = answers[2].split(',').map(value => (value === '' ? null : Number(value)));
+  assessmentOrder =
+    order.length === 4 && order.every(value => value === null || [0, 1, 2, 3].includes(value))
+      ? order
+      : [null, null, null, null];
+  answers[3].split(',').forEach((value, s) => {
+    if (value === '') return;
+    const input = document.querySelector(`[name="assessmentAnswer3-${s}"][value="${CSS.escape(value)}"]`);
+    if (input) input.checked = true;
+  });
+  document.querySelector('#openAnswer').value = answers[4];
+  updateOpenAnswerCounter();
+  renderAssessmentOrder();
+}
+/* Restores answers, the feedback of the last check (shown for the answers that were checked, as after a check)
+   and the number of checks. */
+function restoreAssessmentState(state) {
+  assessmentCheckCount = state.n;
+  checkedAnswerSnapshots = null;
+  if (state.chk) {
+    applyAssessmentAnswers(state.chk);
+    showAssessmentFeedback();
+    checkedAnswerSnapshots = state.chk.slice();
+  }
+  applyAssessmentAnswers(state.ans);
+  updateAssessmentReadiness();
+}
+/* Empties every answer, feedback and validation mark (the number of checks keeps running). */
+function resetAssessmentForm() {
+  applyAssessmentAnswers(['', '', ',,,', ',,,,', '']);
+  resetOpenAnswer();
+  [0, 1, 2, 3].forEach(index => {
+    setAssessmentQuestionError(index, '');
+    const box = document.querySelector(`#assessmentFeedback${index}`);
+    box.replaceChildren();
+    box.hidden = true;
+  });
+  const openBox = document.querySelector('#openAnswerFeedback');
+  openBox.replaceChildren();
+  openBox.hidden = true;
+  checkedAnswerSnapshots = null;
+  updateAssessmentReadiness();
+}
+/* Message line at the top of the form; a second message is added after the first. */
+function showSessionStatus(text) {
+  const status = document.querySelector('#assessmentSessionStatus');
+  status.textContent = status.hidden || !status.textContent ? text : `${status.textContent} ${text}`;
+  status.hidden = false;
+}
+/* Locked view. Review mode: what the server holds, with the review message. A submitted attempt: the answers,
+   their feedback and the score; "already sent" only when there are no answers to show. */
+function showLockedAssessment(state, reviewMode) {
+  const hasAnswers = stateHasAnswers(state);
+  if (hasAnswers) restoreAssessmentState(state);
+  if (hasAnswers && (state.sub || !reviewMode)) {
+    showAssessmentFeedback();
+    lockAssessmentForm();
+    renderAssessmentSummary(false);
+  } else lockAssessmentForm();
+  if (reviewMode) showSessionStatus(LMS_MESSAGES.review);
+  else if (!hasAnswers) showSessionStatus(LMS_MESSAGES.alreadySubmitted);
+}
+/* ========== Moodle - resume dialog ========== */
+const resumeDialog = document.querySelector('#resumeDialog'),
+  restartConfirmDialog = document.querySelector('#restartConfirmDialog');
+function openResumeDialog(state) {
+  lms.pendingState = state;
+  document.querySelector('#resumeTitle').textContent = lms.firstName ? `ברוך שובך, ${lms.firstName}!` : 'ברוך שובך!';
+  showResumeDialog();
+}
+/* Focus is set explicitly: on page load the browser may skip autofocus (for example when the URL has a #). */
+function showResumeDialog() {
+  resumeDialog.showModal();
+  document.querySelector('#resumeContinue').focus();
+}
+/* Scrolling to a # in the URL at the end of page load can clear the focus: it is set again then. */
+window.addEventListener(
+  'load',
+  () => {
+    if (resumeDialog.open && !resumeDialog.contains(document.activeElement))
+      document.querySelector('#resumeContinue').focus();
+  },
+  { once: true }
+);
+/* Moves to the first question of the form (after the resume dialog closes). */
+function focusFirstAssessmentQuestion() {
+  const firstQuestion = document.querySelector('#assessmentQuestion0');
+  firstQuestion.scrollIntoView({ block: 'start' });
+  firstQuestion.focus({ preventScroll: true });
+}
+/* "Continue": the saved answers and feedback come back (no extra message). Nothing is written to the server
+   here: changes between checks stay on this device, and the server is written on the next check or submit. */
+function resumeAssessment() {
+  const state = lms.pendingState;
+  resumeDialog.close();
+  if (!state) return;
+  lms.pendingState = null;
+  lms.round = state.r || 1;
+  restoreAssessmentState(state);
+  lms.draftEnabled = true;
+  writeAssessmentDraft(currentAssessmentState());
+  focusFirstAssessmentQuestion();
+}
+/* "Start over" (after confirmation): empty form, a new round; checks already saved stay in Moodle's history. */
+function restartAssessment() {
+  const state = lms.pendingState;
+  lms.pendingState = null;
+  assessmentCheckCount = state ? state.n : 0;
+  lms.round = (state?.r || 1) + 1;
+  resetAssessmentForm();
+  removeAssessmentDraft();
+  lms.draftEnabled = true;
+  saveLmsState(currentAssessmentState());
+  focusFirstAssessmentQuestion();
+}
+/* The resume dialog cannot be closed without choosing (Escape does nothing). */
+resumeDialog.addEventListener('cancel', event => event.preventDefault());
+document.querySelector('#resumeContinue').addEventListener('click', resumeAssessment);
+document.querySelector('#resumeRestart').addEventListener('click', () => {
+  resumeDialog.close();
+  restartConfirmDialog.showModal();
+  document.querySelector('#restartConfirmNo').focus();
+});
+document.querySelector('#restartConfirmYes').addEventListener('click', () => restartConfirmDialog.close('confirm'));
+document.querySelector('#restartConfirmNo').addEventListener('click', () => restartConfirmDialog.close());
+/* "Back" or Escape returns to the resume dialog. */
+restartConfirmDialog.addEventListener('close', () => {
+  if (restartConfirmDialog.returnValue === 'confirm') restartAssessment();
+  else if (lms.pendingState) showResumeDialog();
+  restartConfirmDialog.returnValue = '';
+});
+/* ========== Moodle - launch ========== */
+/* Starts a new attempt state on the server (and the local copy). Only when the server was read and is empty. */
+function startNewAttempt() {
+  lms.attemptId = newAttemptId();
+  lms.round = 1;
+  lms.serverSeq = 0;
+  lms.attemptConfirmed = false;
+  assessmentCheckCount = 0;
+  lms.draftEnabled = true;
+  saveLmsState(currentAssessmentState());
+  writeAssessmentDraft(currentAssessmentState());
+}
+/* Restores the round and check numbering of a state without answers (empty form, numbering continues). */
+function continueEmptyState(state) {
+  lms.round = state.r || 1;
+  assessmentCheckCount = state.n;
+  lms.draftEnabled = true;
+}
+function startLmsSession() {
+  if (!window.pipwerks) return;
+  pipwerks.SCORM.version = '1.2';
+  /* The wrapper would set "incomplete" and commit right at connection, before suspend_data is read. The unit
+     does it itself below, only when writing is allowed. */
+  pipwerks.SCORM.handleCompletionStatus = false;
+  const apiFound = !!pipwerks.SCORM.API.getHandle();
+  if (!pipwerks.SCORM.init()) {
+    /* Opened from Moodle but not connected: not treated as working outside Moodle; nothing is saved. */
+    if (apiFound || insideMoodleUrl()) {
+      lms.connectionFailed = true;
+      showSessionStatus(LMS_MESSAGES.connectionFailed);
+    }
+    return;
+  }
+  lms.connected = true;
+  const mode = lmsGet('cmi.core.lesson_mode');
+  lms.mode = mode ?? '';
+  lms.studentId = lmsGet('cmi.core.student_id') || '';
+  lms.firstName = lmsFirstName(lmsGet('cmi.core.student_name'));
+  const contextId = lmsContextId();
+  if (lms.studentId && contextId) lms.draftKey = `yomale:v1:${location.hostname}:${contextId}:${lms.studentId}`;
+
+  const suspendText = pipwerks.SCORM.get('cmi.suspend_data'),
+    suspendReadOk = pipwerks.SCORM.debug.getCode() === 0,
+    server = suspendReadOk ? parseAssessmentState(suspendText) : null,
+    unrecognized = suspendReadOk && suspendText !== '' && !server,
+    status = lmsGet('cmi.core.lesson_status') || '',
+    submittedStatus = status === 'passed' || status === 'failed';
+
+  /* Review / browse: a locked view of what the server holds, no dialog and no writing. */
+  if (mode !== null && lms.mode !== 'normal') {
+    showLockedAssessment(server, true);
+    return;
+  }
+  /* Unknown launch mode: not locked as review; nothing is written to the server or the local copy. */
+  if (mode === null) {
+    lms.serverWriteBlocked = true;
+    lms.localWriteBlocked = true;
+    showSessionStatus(LMS_MESSAGES.modeUnknown);
+  }
+  let draft = readAssessmentDraft();
+
+  /* Submitted, as the server state shows: the locked view, and only now is the local copy removed. */
+  if (server && server.sub) {
+    removeAssessmentDraft();
+    showLockedAssessment(server, false);
+    return;
+  }
+  /* A final status without our submitted mark: a locked view of the answers that can be shown (nothing is
+     removed or written). */
+  if (submittedStatus) {
+    showLockedAssessment(stateHasAnswers(server) ? server : draft, false);
+    return;
+  }
+
+  /* The server state could not be read or was not recognized: nothing is written to the server on this launch
+     (continue, start over, check and submit included), and no new attempt id is created. */
+  if (!suspendReadOk) {
+    lms.serverWriteBlocked = true;
+    showSessionStatus(LMS_MESSAGES.readFailed);
+  } else if (unrecognized) {
+    lms.serverWriteBlocked = true;
+    showSessionStatus(LMS_MESSAGES.unrecognized);
+  } else if (!lms.serverWriteBlocked && status === 'not attempted' && pipwerks.SCORM.set('cmi.core.lesson_status', 'incomplete'))
+    pipwerks.SCORM.save();
+
+  /* The server holds a state of this attempt. */
+  if (server) {
+    lms.attemptId = server.a;
+    lms.serverSeq = server.s;
+    lms.attemptConfirmed = true;
+    if (draft && draft.a === server.a && !draft.confirmed) {
+      draft.confirmed = true;
+      writeAssessmentDraft(draft);
+    }
+    /* The local copy is used when it belongs to this attempt and is based on the current server state or a
+       later one (a save Moodle reported but that did not arrive). A copy based on an older server state is
+       older than the server. */
+    let best = server;
+    if (draft && draft.a === server.a && draft.s >= server.s) best = draft;
+    else if (draft && draft.a === '' && stateHasAnswers(draft)) showSessionStatus(LMS_MESSAGES.unboundCopy);
+    if (stateHasAnswers(best)) openResumeDialog(best);
+    else continueEmptyState(best);
+    return;
+  }
+
+  /* Blocked and nothing readable on the server: only the local copy can be restored. Its attempt id is kept
+     ('' when unknown) and no new one is created, so the copy is not mistaken for another attempt later. */
+  if (lms.serverWriteBlocked) {
+    lms.attemptId = draft ? draft.a : '';
+    lms.serverSeq = draft ? draft.s : 0;
+    lms.attemptConfirmed = !!draft && draft.confirmed;
+    if (draft && stateHasAnswers(draft)) openResumeDialog(draft);
+    else if (draft) continueEmptyState(draft);
+    else lms.draftEnabled = true;
+    return;
+  }
+
+  /* The server was read and is empty. The local copy is deleted (a new Moodle attempt starts clean) only when all
+     five conditions hold; otherwise it may be this same attempt with nothing saved yet. */
+  const entry = lmsGet('cmi.core.entry'),
+    count = lmsGet('cmi.interactions._count');
+  const isNewAttempt =
+    !!draft &&
+    lms.mode === 'normal' &&
+    suspendReadOk &&
+    suspendText === '' &&
+    entry === 'ab-initio' &&
+    count === '0' &&
+    draft.confirmed;
+  if (isNewAttempt) {
+    removeAssessmentDraft();
+    draft = null;
+  }
+  if (draft) {
+    /* A copy made while the attempt was unknown gets an id now: the server is empty, so this is its attempt. */
+    lms.attemptId = draft.a || newAttemptId();
+    lms.attemptConfirmed = draft.confirmed;
+    lms.serverSeq = 0;
+    if (stateHasAnswers(draft)) {
+      openResumeDialog(draft);
+      return;
+    }
+    continueEmptyState(draft);
+    saveLmsState(currentAssessmentState());
+    return;
+  }
+  startNewAttempt();
+}
 /* ========== Initialization ========== */
 /* Render every interactive section once on load, in page order. */
 renderPeople();
@@ -1219,6 +1734,7 @@ renderStations();
 renderQuiz();
 renderAssessmentForm();
 updateOpenAnswerCounter();
+startLmsSession();
 
 /* ========== Active section in the navigation bar ========== */
 const navigationLinks = [...document.querySelectorAll('.navbar .nav-link')];

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="yomaleAdaptActivityScorm12" version="1.0"
+  xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+    http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+
+  <!-- מידע כללי על הקורס -->
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+
+  <!-- מבנה הקורס -->
+  <organizations default="org1">
+    <organization identifier="org1">
+      <title>מתאימים פעילות לקבוצה</title>
+      <item identifier="item1" identifierref="resource1" isvisible="true">
+        <title>מתאימים פעילות לקבוצה</title>
+      </item>
+    </organization>
+  </organizations>
+
+  <!-- משאבים -->
+  <resources>
+    <resource identifier="resource1"
+              type="webcontent"
+              adlcp:scormType="sco"
+              href="index.html">
+      <file href="index.html"/>
+      <file href="SCORM_API_wrapper.js"/>
+      <file href="css/styles.css"/>
+      <file href="js/app.js"/>
+      <file href="images/hero-image.webp"/>
+      <file href="images/logo.png"/>
+      <file href="images/maya-image-card.webp"/>
+      <file href="images/noam-image-card.webp"/>
+      <file href="images/noam-step-1.webp"/>
+      <file href="images/noam-step-2.webp"/>
+      <file href="images/noam-step-3-choose.webp"/>
+      <file href="images/noam-step-3-look.webp"/>
+      <file href="images/noam-step-3-put-down.webp"/>
+      <file href="images/noam-step-3-to-sort.webp"/>
+      <file href="images/noam-step-4.webp"/>
+      <file href="images/ori-image-card.webp"/>
+      <file href="images/room-hot-spots.webp"/>
+      <file href="almoni/almoni-bold-aaa.otf"/>
+      <file href="almoni/almoni-medium-aaa.otf"/>
+      <file href="almoni/almoni-regular-aaa.otf"/>
+      <file href="almoni_zar/almoni-tzar-bold-aaa.otf"/>
+      <file href="almoni_zar/almoni-tzar-medium-aaa.otf"/>
+    </resource>
+  </resources>
+
+</manifest>

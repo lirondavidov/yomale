@@ -1580,6 +1580,16 @@ blockquote {
     margin: 0;
 }
 
+/* Session message at the top of the form (answers restored, review mode) */
+.assessment-session-status {
+    max-width: none;
+    margin: 0 0 1.5rem;
+    padding: .8rem 1rem;
+    border-radius: .7rem;
+    background: #eef2f8;
+}
+
+.assessment-session-status:focus-visible,
 .assessment-completion:focus-visible {
     outline: 3px solid var(--teal);
     outline-offset: 3px;
