@@ -232,21 +232,51 @@ p {
     letter-spacing: .02em
 }
 
-/* Learner greeting and LMS status notice, between the eyebrow and the main heading */
+/* Learner greeting, above the eyebrow (with a small gap before it) */
 .learner-greeting {
-    margin-bottom: .5rem;
+    margin-bottom: 1rem;
     color: var(--navy);
     font-size: 1.25rem;
     font-weight: 500
 }
 
+/* LMS status notice: above all the hero content, close to the navigation bar, styled as an important note
+   (light red, with an exclamation mark in a circle) so it is not read as part of the unit */
+.hero:has(.lms-status-notice:not([hidden])) {
+    padding-top: 1rem
+}
+
 .lms-status-notice {
-    margin-bottom: 1rem;
-    padding: .6rem .9rem;
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    max-width: none;
+    margin: 0 0 clamp(2rem, 5vw, 3.5rem);
+    padding: .75rem 1rem;
+    border: 1px solid #e8b4b4;
     border-radius: .7rem;
-    background: #eef2f8;
+    background: #fdecec;
     color: var(--ink);
     font-weight: 500
+}
+
+.lms-status-notice[hidden] {
+    display: none
+}
+
+.lms-status-notice::before {
+    content: "!";
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-top: .05rem;
+    border: 2px solid #9f2525;
+    border-radius: 50%;
+    color: #9f2525;
+    font-weight: 700;
+    line-height: 1
 }
 
 /* ========== Buttons & global focus ring ========== */

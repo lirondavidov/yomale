@@ -1525,8 +1525,8 @@ function showLmsNotice(text) {
    nothing is saved. */
 function renderLmsHeader() {
   document.querySelector('#learnerGreeting').textContent = lms.firstName
-    ? `שלום, ${lms.firstName}! טוב שבאת.`
-    : 'שלום, טוב שבאת!';
+    ? `שלום ${lms.firstName}, איזה כיף שהצטרפת!`
+    : 'שלום, איזה כיף שהצטרפת!';
   if (!lms.connected && !lms.connectionFailed) showLmsNotice(LMS_MESSAGES.outside);
 }
 /* ========== Moodle - resume dialog ========== */
