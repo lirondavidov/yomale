@@ -219,14 +219,19 @@ p {
     max-width: 750px
 }
 
+.hero-copy h1 {
+    line-height: 1.05
+}
+
 .hero-lead {
     font-size: 1.55rem;
     font-weight: 500;
     color: var(--navy)
 }
 
+/* The eyebrow sits right above the main heading (the heading font already adds space above its letters) */
 .eyebrow {
-    margin-bottom: .65rem;
+    margin-bottom: 0;
     color: var(--navy);
     font-weight: 700;
     letter-spacing: .02em
@@ -366,8 +371,11 @@ p {
     perspective: 1000px
 }
 
+/* Both faces share one grid cell, so the card grows to fit the taller face (never below 360px) instead of
+   cutting off the back's text */
 .flip-card-inner {
     position: relative;
+    display: grid;
     height: 100%;
     min-height: 360px;
     transform-style: preserve-3d;
@@ -379,8 +387,8 @@ p {
 }
 
 .flip-face {
-    position: absolute;
-    inset: 0;
+    position: relative;
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1103,6 +1111,12 @@ p {
 }
 
 .quiz-dot.complete {
+    background: var(--navy);
+    cursor: pointer
+}
+
+/* Reached but not yet solved: can be opened, in the same dark blue as a solved question */
+.quiz-dot.open {
     background: var(--navy);
     cursor: pointer
 }
@@ -1989,6 +2003,18 @@ blockquote {
     transition: fill .18s ease, stroke .18s ease
 }
 
+/* Large centered piece number, with the principle's name below it */
+.ori-piece .piece-number {
+    fill: var(--navy);
+    font-family: AlmoniZar, Almoni, sans-serif;
+    font-size: 64px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+    user-select: none
+}
+
 .ori-piece .piece-label {
     fill: var(--navy);
     font-family: AlmoniZar, Almoni, sans-serif;
@@ -2153,7 +2179,6 @@ blockquote {
 }
 
 .station-content-image {
-    grid-area: image;
     display: block;
     width: 100%;
     height: auto;
@@ -2163,10 +2188,25 @@ blockquote {
     border-radius: 1rem;
 }
 
-.noam-route .subchoice[aria-pressed="true"] {
-    border-color: var(--yellow);
+/* Ways to participate (step 3): light orange on hover, orange border on white when selected */
+.noam-route .subchoice[aria-pressed="false"]:hover {
     background: #fff3d8;
+}
+
+.noam-route .subchoice[aria-pressed="true"] {
+    border-color: var(--noam-orange);
+    background: var(--white);
     color: var(--navy);
+}
+
+/* The chosen way's description, under the image */
+.station-content-media {
+    grid-area: image;
+    min-width: 0;
+}
+
+.station-choice-copy {
+    margin-top: .75rem;
 }
 
 .noam-route .station-content-copy .feedback, .noam-route .station-content-actions .feedback {
@@ -2174,17 +2214,18 @@ blockquote {
     padding: .25rem 0;
 }
 
-/* "Next station" button: orange outline + white fill, orange fill on hover (navy text for WCAG contrast), grey when disabled */
+/* "Next step" button: orange fill like the frame, navy text; on hover a darker orange with white text (like the
+   hero button; white on #a86200 is 4.8:1), grey when disabled */
 .noam-route #nextStation.btn-primary {
     --bs-btn-color: var(--navy);
-    --bs-btn-bg: var(--white);
+    --bs-btn-bg: var(--noam-orange);
     --bs-btn-border-color: var(--noam-orange);
-    --bs-btn-hover-color: var(--navy);
-    --bs-btn-hover-bg: var(--noam-orange);
-    --bs-btn-hover-border-color: var(--noam-orange);
-    --bs-btn-active-color: var(--navy);
-    --bs-btn-active-bg: var(--noam-orange);
-    --bs-btn-active-border-color: var(--noam-orange);
+    --bs-btn-hover-color: var(--white);
+    --bs-btn-hover-bg: #a86200;
+    --bs-btn-hover-border-color: #a86200;
+    --bs-btn-active-color: var(--white);
+    --bs-btn-active-bg: #8f5300;
+    --bs-btn-active-border-color: #8f5300;
     --bs-btn-disabled-color: #6b7280;
     --bs-btn-disabled-bg: #e5e7eb;
     --bs-btn-disabled-border-color: #d1d5db;

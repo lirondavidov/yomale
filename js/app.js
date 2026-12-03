@@ -4,19 +4,19 @@ const people = [
   {
     name: 'אורי',
     image: 'images/ori-image-card.webp',
-    quote: '„אני נעזר בהוראות קצרות. כשמסבירים לי הרבה דברים בבת אחת, קשה לי לזכור מה לעשות קודם.”',
+    quote: '"כשמסבירים לי הרבה דברים בבת אחת, קשה לי לזכור מה לעשות."',
     need: 'צורך בהוראות קצרות, ברורות ומדורגות.'
   },
   {
     name: 'מאיה',
     image: 'images/maya-image-card.webp',
-    quote: '„רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות.”',
+    quote: '"רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות."',
     need: 'רגישות לרעש וצורך בסביבת פעילות מותאמת.'
   },
   {
     name: 'נועם',
     image: 'images/noam-image-card.webp',
-    quote: '„אני רוצה להצטרף בהדרגה. נעים לי קודם לראות מה עושים, ואז לבחור איך להשתתף.”',
+    quote: '"קשה לי להצטרף ישר לפעילות, בלי לראות קודם מה עושים"',
     need: 'צורך בזמן הסתגלות ובאפשרויות השתתפות הדרגתיות.'
   }
 ];
@@ -24,22 +24,22 @@ const principles = [
   {
     title: 'מחלקים לשלבים',
     text: 'במקום לתת את כל ההוראות בבת אחת, מחלקים את הפעילות לפעולות קטנות וברורות. כך קל להתמקד בכל פעם במשימה אחת.',
-    example: 'בוחרים כרטיסייה. מחפשים לה מקום בתמונה. מניחים אותה במקום המתאים. בודקים מה עוד חסר.'
+    example: '1. בוחרים כרטיסייה.<br>2. מחפשים לה מקום בתמונה.<br>3. מניחים אותה במקום המתאים.'
   },
   {
     title: 'משתמשים בשפה פשוטה',
     text: 'משתמשים במשפטים קצרים, ברורים וממוקדים, ואומרים בדיוק מה מצופה מהמשתתף.',
-    example: 'במקום הסבר ארוך: „מצאו כרטיסייה שמתאימה לתמונה”.'
+    example: 'במקום לומר: "תנסה למצוא את הכרטיסייה שמתאימה לתמונה", נאמר: "חפש כרטיסייה עם צבע אדום."'
   },
   {
     title: 'ממחישים את ההוראות',
-    text: 'נעזרים בתמונות, בכרטיסיות, בסימנים חזותיים או בהדגמה קצרה כדי להראות מה צריך לעשות.',
-    example: 'המדריך מדגים כיצד לבחור כרטיסייה ולהניח אותה במקום המתאים.'
+    text: 'נעזרים בתמונות, בכרטיסיות, באמצעים חזותיים או בהדגמה קצרה כדי להראות מה צריך לעשות.',
+    example: 'נדגים כיצד לבחור כרטיסייה ולהניח אותה במקום המתאים, ונשתמש בתמונה של ילד מחפש כרטיסייה כדי להמחיש להם את פעולת החיפוש'
   },
   {
     title: 'מתקדמים בקצב המשתתף',
     text: 'נותנים זמן להבין ולבצע כל פעולה. בודקים אם המשתתף מוכן להמשיך ומציעים עזרה במידת הצורך.',
-    example: 'אחרי שאורי בחר כרטיסייה, המדריך ממתין עד שימצא לה מקום ורק אז נותן את ההנחיה הבאה.'
+    example: 'אחרי שאורי בחר כרטיסייה, נמתין עד שימצא לה מקום ורק אז ניתן את ההוראה הבאה.'
   }
 ];
 const maya = [
@@ -47,45 +47,45 @@ const maya = [
     title: 'בוחרים סביבה שקטה',
     text: 'כדאי לבחור מקום שבו יש כמה שפחות רעשי רקע והפרעות, כדי לאפשר למאיה להתרכז בפעילות.',
     examples:
-      'להתרחק מהכניסה לחדר או ממסדרון שבו עוברים אנשים, להימנע מקיום הפעילות ליד קבוצה אחרת שמדברת בקול רם, ולבחור פינה שקטה יותר בחדר.'
+      'נתרחק מהכניסה לחדר או ממסדרון שבו עוברים אנשים.<br>נמנע מקיום הפעילות ליד קבוצה אחרת שמדברת בקול רם.<br>נבחר פינה שקטה יותר בחדר.'
   },
   {
     title: 'מצמצמים גירויים מיותרים',
     text: 'כדאי להפחית רעשים והסחות דעת שאינם נחוצים לפעילות, כדי לצמצם הפרעות שעלולות להקשות על הריכוז.',
     examples:
-      'לסגור חלון שפונה לחצר רועשת או לרחוב, לכבות טלוויזיה או מוזיקה ברקע, להימנע מתאורה צבעונית או מהבהבת, ולהרחיק צעצועים וחפצים צבעוניים שאינם קשורים לפעילות.'
+      'נסגור חלון שפונה לחצר רועשת או לרחוב.<br>נכבה טלוויזיה או מוזיקה ברקע.<br>נמנע מתאורה צבעונית או מהבהבת, ונרחיק צעצועים וחפצים צבעוניים שאינם קשורים לפעילות.'
   },
   {
     title: 'מארגנים את סביבת הפעילות',
     text: 'כדאי לסדר את הכרטיסיות והחומרים בצורה ברורה, נגישה ונוחה לשימוש, כך שמאיה תוכל לראות אותם ולבחור מהם בקלות.',
     examples:
-      'להציג בכל פעם רק חלק מהכרטיסיות במקום להניח את כולן על השולחן, למיין אותן לפי צבע או צורה, להניח את החומרים בהישג ידה של מאיה ולהסיר חפצים שאינם קשורים למשימה.'
+      'נציג בכל פעם רק חלק מהכרטיסיות במקום להניח את כולן על השולחן.<br>נמיין אותן לפי צבע או צורה.<br>נניח את החומרים בהישג ידה של מאיה ונסיר חפצים שאינם קשורים למשימה.'
   },
   {
     title: 'מתאימים את סידור הישיבה',
     text: 'חשוב לבחור מקום ישיבה שמאפשר למאיה לראות היטב את התמונה ולהגיע בנוחות לחומרים, ללא הפרעות.',
     examples:
-      'להושיב את מאיה במקום שממנו ניתן לראות את התמונה ואת הכרטיסיות בבירור, לוודא שאף משתתף או חפץ אינו מסתיר לה את שדה הראייה, ולאפשר לה לבחור בין מקומות ישיבה שונים בהתאם למה שנוח לה.'
+      'נושיב את מאיה במקום שממנו ניתן לראות את התמונה ואת הכרטיסיות בבירור.<br>נוודא שאף משתתף או חפץ אינו מסתיר לה את שדה הראייה.<br>נאפשר לה לבחור בין מקומות ישיבה שונים בהתאם למה שנוח לה.'
   }
 ];
 const stations = [
   [
     'מתבוננים לפני שמצטרפים',
-    'מאפשרים לנועם לצפות בפעילות, להבין כיצד היא מתנהלת ולהכיר את המשימה לפני שהוא מצטרף.'
+    'נאפשר לנועם להתבונן בפעילות מהצד, להבין כיצד היא מתנהלת ולהכיר את המשימה לפני שהוא מצטרף על מנת לתת לו ביטחון.'
   ],
   [
     'מציעים מגוון תפקידים',
-    'מציעים לנועם מגוון תפקידים, החל מהשתתפות פשוטה ועד לפעילות מעשית, כדי שיוכל לבחור כיצד להתחיל.'
+    'נציע לנועם מגוון תפקידים- להתבונן במהלך הפעילות, למיין את הכרטיסיות, לחפש כרטיסייה מתאימה או להניח הכרטיסייה במקום הנכון בלוח.'
   ],
-  ['בוחרים דרך השתתפות', 'נועם יכול לבחור כיצד להשתתף בפעילות.'],
+  ['בוחרים דרך השתתפות', 'ניתן לנועם לבחור כיצד להשתתף בפעילות.'],
   [
     'מתקדמים בקצב האישי',
-    'מאפשרים לנועם להצטרף בזמן ובדרך שנוחים לו. חשוב לכבד את הבחירה שלו, לתת לו את הזמן הדרוש ולהימנע מהפעלת לחץ להשתתף.'
+    'נאפשר לנועם להצטרף בזמן ובדרך שנוחים לו. חשוב לכבד את הבחירה שלו, לתת לו את הזמן הדרוש ולהימנע מהפעלת לחץ להשתתף.'
   ]
 ];
 const participation = [
-  ['להתבונן', 'לצפות בקבוצה מרכיבה את התמונה.'],
-  ['למיין', 'לסדר את הכרטיסיות.'],
+  ['להתבונן', 'להתבונן בקבוצה מרכיבה את התמונה.'],
+  ['למיין', 'למיין את הכרטיסיות.'],
   ['לבחור', 'לבחור כרטיסייה לתמונה.'],
   ['להניח', 'להניח כרטיסייה במקום המתאים בתמונה.']
 ];
@@ -105,7 +105,7 @@ const quizQuestions = [
   {
     situation:
       'המדריך הסביר לקבוצה את כל שלבי הפעילות בבת אחת. אורי מחזיק כרטיסייה, אבל לא מתחיל לפעול ונראה שהוא לא בטוח מה לעשות.',
-    q: 'מה כדאי למדריך לעשות?',
+    q: 'מה כדאי לעשות?',
     opts: [
       'להסביר שוב את כל ההוראות באותו אופן.',
       'לתת לאורי הוראה אחת קצרה וברורה בכל פעם.',
@@ -116,24 +116,24 @@ const quizQuestions = [
     no: 'כדאי לחשוב מה מקשה על אורי. הבעיה אינה בהכרח בפעילות עצמה, אלא בכמות המידע שהוא מקבל בבת אחת. נסו לבחור בדרך שתציג לו את המשימה בשלבים ברורים.'
   },
   {
-    situation: 'במהלך הפעילות מאיה אומרת למדריך: „יש כאן הרבה רעש וקשה לי להתרכז.”',
-    q: 'מה כדאי למדריך לעשות?',
+    situation: 'במהלך הפעילות מאיה אומרת למדריך: "יש הרבה רעש מבחוץ וקשה לי להתרכז.”',
+    q: 'מה כדאי לעשות?',
     opts: [
-      'להציע למאיה לעבור למקום שקט יותר.',
-      'להפעיל מוזיקה ברקע כדי לשפר את האווירה.',
-      'לבקש ממאיה להתרכז ולהמשיך לשבת באותו מקום.'
+      'נסגור את החלון או הדלת כדי להפחית את הרעש שנכנס מבחוץ.',
+      'לסדר את הכרטיסיות בצורה ברורה ונגישה.',
+      'נרחיק את הגירויים שלא קשורים לפעילות עצמה.'
     ],
     correct: 0,
-    yes: 'נכון! מעבר למקום שקט יותר עשוי להפחית רעשי רקע ולאפשר למאיה להתרכז.',
+    yes: 'נכון! סגירת החלון או הדלת עשויה להפחית את הרעשים מבחוץ ולאפשר למאיה להתרכז.',
     no: 'כדאי להתייחס למה שמאיה מספרת ולבדוק איזו התאמה בסביבה יכולה להפחית את הרעש.'
   },
   {
     situation:
       'הפעילות כבר התחילה. נועם מגיע, מתבונן בקבוצה ואומר שהוא רוצה להצטרף, אבל עדיין מעדיף לראות קודם כיצד הפעילות מתנהלת.',
-    q: 'מה כדאי למדריך לעשות?',
+    q: 'מה כדאי לעשות?',
     opts: [
-      'להציע לנועם להתבונן ובהמשך לבחור אם למיין, לבחור או להניח כרטיסייה.',
-      'לתת לנועם מיד תפקיד קבוע, בלי לשאול אותו מה הוא מעדיף.',
+      'לאפשר לנועם להתבונן ובהמשך לבחור אם למיין, לבחור או להניח כרטיסייה בקצב שמתאים לו.',
+      'לבקש מנועם להצטרף מיד למשחק ולהתחיל לחפש כרטיסייה, כדי שלא יעכב את הקבוצה.',
       'לבקש מנועם להמתין לפעילות הבאה.'
     ],
     correct: 0,
@@ -145,6 +145,8 @@ const quizQuestions = [
 /* Progress of the practice quiz and of Noam's route, kept in memory only (reset on page reload). */
 let quizIndex = 0;
 const quizAnswers = [null, null, null];
+/* The furthest question reached: every question up to it can be opened from the progress dots. */
+let quizFurthest = 0;
 let openedStation = 0;
 let activeStation = 0;
 let selectedParticipation = null;
@@ -212,7 +214,7 @@ function renderPrinciples() {
       d: 'M16 0 H68 C68 22 122 22 122 0 H174 Q190 0 190 16 V174 Q190 190 174 190 H16 Q0 190 0 174 V122 C-22 122 -22 68 0 68 V16 Q0 0 16 0 Z'
     }
   ];
-  wrap.innerHTML = `<svg class="ori-puzzle-svg" viewBox="0 0 440 440" aria-hidden="true" focusable="false">${pieces.map(({ i, x, y, d }) => `<g transform="translate(${x} ${y})"><g class="ori-piece piece-${i + 1}" data-piece="${i}"><path class="piece-shape" d="${d}"/><text class="piece-label" x="95" y="88" direction="rtl"><tspan x="95">${i + 1}. ${['מחלקים', 'משתמשים בשפה', 'ממחישים את', 'מתקדמים בקצב'][i]}</tspan><tspan x="95" dy="1.35em">${['לשלבים', 'פשוטה', 'ההוראות', 'המשתתף'][i]}</tspan></text></g></g>`).join('')}</svg>${principles.map((p, i) => `<button class="puzzle-hit-area puzzle-hit-${i + 1}" type="button" aria-label="חלק ${i + 1}: ${p.title}" aria-pressed="${i === 0}" data-principle="${i}"></button>`).join('')}`;
+  wrap.innerHTML = `<svg class="ori-puzzle-svg" viewBox="0 0 440 440" aria-hidden="true" focusable="false">${pieces.map(({ i, x, y, d }) => `<g transform="translate(${x} ${y})"><g class="ori-piece piece-${i + 1}" data-piece="${i}"><path class="piece-shape" d="${d}"/><text class="piece-number" x="95" y="62">${i + 1}</text><text class="piece-label" x="95" y="120" direction="rtl"><tspan x="95">${['מחלקים', 'משתמשים בשפה', 'ממחישים את', 'מתקדמים בקצב'][i]}</tspan><tspan x="95" dy="1.35em">${['לשלבים', 'פשוטה', 'ההוראות', 'המשתתף'][i]}</tspan></text></g></g>`).join('')}</svg>${principles.map((p, i) => `<button class="puzzle-hit-area puzzle-hit-${i + 1}" type="button" aria-label="חלק ${i + 1}: ${p.title}" aria-pressed="${i === 0}" data-principle="${i}"></button>`).join('')}`;
   wrap.addEventListener('click', e => {
     const b = e.target.closest('[data-principle]');
     if (b) showPrinciple(Number(b.dataset.principle));
@@ -264,7 +266,7 @@ function renderMaya() {
       document
         .querySelectorAll('[data-hotspot]')
         .forEach(hotspot => hotspot.setAttribute('aria-pressed', String(hotspot === button)));
-      content.innerHTML = `<h4 id="mayaDialogTitle">${item.title}</h4><p>${item.text}</p><div class="maya-example"><strong>דוגמאות מעשיות</strong><p>${item.examples}</p></div>`;
+      content.innerHTML = `<h4 id="mayaDialogTitle">${item.title}</h4><p>${item.text}</p><div class="maya-example"><strong>מה נעשה?</strong><p>${item.examples}</p></div>`;
       /* showModal() opens a native modal dialog. Escape-to-close, an inert background and returning focus to the hotspot are built-in browser behaviour, not code in this file. */
       if (!dialog.open) dialog.showModal();
     })
@@ -386,6 +388,11 @@ function renderStations() {
   setRouteProgress(openedStation);
   showStation();
 }
+/* Description of a way to participate, with its verb (the first word, the button's name) in bold. */
+function participationDescription(i) {
+  const [name, desc] = participation[i];
+  return desc.startsWith(name) ? `<strong>${name}</strong>${desc.slice(name.length)}` : desc;
+}
 function showStation() {
   const [title, text] = stations[activeStation];
   document.querySelectorAll('[data-station]').forEach(b => {
@@ -396,23 +403,27 @@ function showStation() {
   const imageSrc =
     activeStation === 2 ? participationImages[viewIndex] : stationImages[activeStation];
   const imageAlt = activeStation === 2 ? participation[viewIndex][0] : title;
-  let extra = '';
-  if (activeStation === 2)
-    extra = `<div class="station-subchoices" role="group" aria-label="בחירת דרך השתתפות">${participation.map(([name], i) => `<button class="subchoice" type="button" data-participation="${i}" aria-pressed="${viewIndex === i}">${name}</button>`).join('')}</div><div id="participationInfo" class="station-choice-copy" aria-live="polite">${participation[viewIndex][1]}</div>`;
+  let extra = '',
+    info = '';
+  if (activeStation === 2) {
+    extra = `<div class="station-subchoices" role="group" aria-label="בחירת דרך השתתפות">${participation.map(([name], i) => `<button class="subchoice" type="button" data-participation="${i}" aria-pressed="${viewIndex === i}">${name}</button>`).join('')}</div>`;
+    /* The description of the chosen way appears under the image. */
+    info = `<div id="participationInfo" class="station-choice-copy" aria-live="polite">${participationDescription(viewIndex)}</div>`;
+  }
   const next =
     activeStation < 3
-      ? `<button class="btn btn-primary" id="nextStation" ${activeStation === 2 && selectedParticipation === null ? 'disabled' : ''}>המשך לתחנה הבאה</button>`
-      : `<div class="feedback success">כל הכבוד! התאמות קטנות יכולות לעזור לכל אחד להשתתף בדרך שנוחה לו.</div>`;
+      ? `<button class="btn btn-primary" id="nextStation" ${activeStation === 2 && selectedParticipation === null ? 'disabled' : ''}>המשך לשלב הבא</button>`
+      : '';
   document.querySelector('#stationContent').innerHTML =
-    `<div class="station-content-layout"><div class="station-content-copy"><h4>${title}</h4><p>${text}</p>${extra}</div><img class="station-content-image" src="${imageSrc}" alt="${imageAlt}" width="1060" height="597" loading="lazy">${next ? `<div class="station-content-actions">${next}</div>` : ''}</div>`;
+    `<div class="station-content-layout"><div class="station-content-copy"><h4>${title}</h4><p>${text}</p>${extra}</div><div class="station-content-media"><img class="station-content-image" src="${imageSrc}" alt="${imageAlt}" width="1060" height="597" loading="lazy">${info}</div>${next ? `<div class="station-content-actions">${next}</div>` : ''}</div>`;
   document.querySelectorAll('[data-participation]').forEach(b =>
     b.addEventListener('click', () => {
       selectedParticipation = Number(b.dataset.participation);
-      const [name, desc] = participation[selectedParticipation];
+      const [name] = participation[selectedParticipation];
       document
         .querySelectorAll('[data-participation]')
         .forEach(choice => choice.setAttribute('aria-pressed', String(choice === b)));
-      document.querySelector('#participationInfo').textContent = desc;
+      document.querySelector('#participationInfo').innerHTML = participationDescription(selectedParticipation);
       const image = document.querySelector('.station-content-image');
       image.src = participationImages[selectedParticipation];
       image.alt = name;
@@ -441,32 +452,57 @@ function showStation() {
   });
 }
 /* ========== Practice quiz ========== */
+/* A question is solved (and locked) only once the correct answer was chosen; after a wrong answer the other
+   answers stay open so it can be corrected, and the feedback follows the current choice. */
+function quizSolved(i) {
+  return quizAnswers[i] === quizQuestions[i].correct;
+}
 function renderQuiz() {
   const q = quizQuestions[quizIndex];
   const answered = quizAnswers[quizIndex] !== null;
+  const solved = quizSolved(quizIndex);
+  /* Dots: solved questions are complete; questions already reached but not solved are open (their own color);
+     later ones are locked. */
   const progressDots = quizQuestions
     .map((_, i) => {
-      const complete = quizAnswers[i] !== null;
-      const label = complete ? `מעבר לשאלה ${i + 1}, הושלמה` : `שאלה ${i + 1}, נעולה`;
-      return `<button type="button" class="quiz-dot ${i === quizIndex ? 'current' : ''} ${complete ? 'complete' : ''}" data-quiz-question="${i}" aria-label="${label}" ${complete ? '' : 'disabled'} ${i === quizIndex ? 'aria-current="step"' : ''}></button>`;
+      const complete = quizSolved(i),
+        reachable = i <= quizFurthest;
+      const label = complete
+        ? `מעבר לשאלה ${i + 1}, הושלמה`
+        : reachable
+          ? `מעבר לשאלה ${i + 1}, פתוחה`
+          : `שאלה ${i + 1}, נעולה`;
+      return `<button type="button" class="quiz-dot ${i === quizIndex ? 'current' : ''} ${complete ? 'complete' : reachable ? 'open' : ''}" data-quiz-question="${i}" aria-label="${label}" ${reachable ? '' : 'disabled'} ${i === quizIndex ? 'aria-current="step"' : ''}></button>`;
     })
     .join('');
+  const feedback = !answered ? '' : solved ? q.yes : `לא נכון, נסו שוב. ${q.no}`;
+  const forward =
+    quizIndex < 2
+      ? `<button type="button" class="btn btn-primary" id="quizNext" ${!solved ? 'disabled' : ''}>שאלה הבאה</button>`
+      : solved
+        ? `<a class="btn btn-primary" id="quizFinish" href="#assessment">המשך לההערכה המסכמת</a>`
+        : `<button type="button" class="btn btn-primary" id="quizFinish" disabled>המשך לההערכה המסכמת</button>`;
 
   document.querySelector('#quiz').innerHTML =
-    `<div class="quiz-progress"><strong>שאלה ${quizIndex + 1} מתוך 3</strong><div class="quiz-track" role="group" aria-label="מעבר בין שאלות">${progressDots}</div></div><p>${q.situation}</p><h3>${q.q}</h3><div class="option-stack ${answered ? 'quiz-answered' : ''}" role="radiogroup" aria-label="אפשרויות תשובה">${q.opts.map((option, i) => `<label class="quiz-option ${quizAnswers[quizIndex] === i ? 'quiz-selected' : ''}"><input type="radio" name="quizAnswer" value="${i}" ${answered ? 'disabled' : ''} ${quizAnswers[quizIndex] === i ? 'checked' : ''}><span>${option}</span></label>`).join('')}</div><div class="feedback ${answered ? (quizAnswers[quizIndex] === q.correct ? 'success' : 'try') : ''}" id="quizFeedback" aria-live="polite">${answered ? (quizAnswers[quizIndex] === q.correct ? q.yes : q.no) : ''}</div><div class="quiz-controls"><button type="button" class="btn btn-outline-primary" id="quizPrev" ${quizIndex === 0 ? 'disabled' : ''}>שאלה קודמת</button>${quizIndex < 2 ? `<button type="button" class="btn btn-primary" id="quizNext" ${!answered ? 'disabled' : ''}>שאלה הבאה</button>` : `<button type="button" class="btn btn-primary" id="quizFinish" ${!answered ? 'disabled' : ''}>סיום התרגול</button>`}</div>`;
+    `<div class="quiz-progress"><strong>שאלה ${quizIndex + 1} מתוך 3</strong><div class="quiz-track" role="group" aria-label="מעבר בין שאלות">${progressDots}</div></div><p>${q.situation}</p><h3>${q.q}</h3><div class="option-stack ${solved ? 'quiz-answered' : ''}" role="radiogroup" aria-label="אפשרויות תשובה">${q.opts.map((option, i) => `<label class="quiz-option ${quizAnswers[quizIndex] === i ? 'quiz-selected' : ''}"><input type="radio" name="quizAnswer" value="${i}" ${solved ? 'disabled' : ''} ${quizAnswers[quizIndex] === i ? 'checked' : ''}><span>${option}</span></label>`).join('')}</div><div class="feedback ${answered ? (solved ? 'success' : 'try') : ''}" id="quizFeedback" aria-live="polite">${feedback}</div><div class="quiz-controls"><button type="button" class="btn btn-outline-primary" id="quizPrev" ${quizIndex === 0 ? 'disabled' : ''}>שאלה קודמת</button>${forward}</div>`;
 
   document.querySelectorAll('[data-quiz-question]').forEach(button =>
     button.addEventListener('click', () => {
       const targetQuestion = Number(button.dataset.quizQuestion);
-      if (quizAnswers[targetQuestion] === null) return;
+      if (targetQuestion > quizFurthest) return;
       quizIndex = targetQuestion;
       renderQuiz();
     })
   );
+  /* After re-rendering, keyboard focus returns to the chosen answer (still open after a wrong answer), or moves
+     to the forward button once the question is solved and its answers are locked. */
   document.querySelectorAll('[name=quizAnswer]').forEach(input =>
     input.addEventListener('change', () => {
-      quizAnswers[quizIndex] = Number(input.value);
+      const value = Number(input.value);
+      quizAnswers[quizIndex] = value;
       renderQuiz();
+      if (quizSolved(quizIndex)) document.querySelector('#quizNext, #quizFinish')?.focus();
+      else document.querySelector(`[name=quizAnswer][value="${value}"]`)?.focus();
     })
   );
   document.querySelector('#quizPrev').addEventListener('click', () => {
@@ -474,14 +510,11 @@ function renderQuiz() {
     renderQuiz();
   });
   document.querySelector('#quizNext')?.addEventListener('click', () => {
-    if (quizAnswers[quizIndex] !== null) {
+    if (quizSolved(quizIndex)) {
       quizIndex++;
+      quizFurthest = Math.max(quizFurthest, quizIndex);
       renderQuiz();
     }
-  });
-  document.querySelector('#quizFinish')?.addEventListener('click', () => {
-    document.querySelector('#quiz').innerHTML =
-      '<div class="feedback success"><h3>סיימתם את התרגול!</h3><p>התאמה טובה מתחילה בזיהוי הצורך ובהקשבה למשתתף.</p></div>';
   });
 }
 /* ========== Assessment - questions and state ========== */
@@ -490,20 +523,21 @@ const assessmentItems = [
     type: 'radio',
     title: '1. מהו החסם המרכזי שמקשה על איתי להשתתף בפעילות?',
     options: [
-      'איתי אינו מעוניין להשתתף בפעילות קבוצתית.',
+      'איתי מתקשה להבין כיצד להתאים בין הכרטיסיות לתמונה שעל הלוח.',
       'ריבוי הכרטיסיות שמונחות לפניו מקשה עליו למצוא ולבחור את הכרטיסייה המתאימה.',
-      'איתי אינו מכיר את שאר המשתתפים בקבוצה.',
-      'איתי אינו מבין מהי מטרת הפעילות.'
+      'איתי אינו בטוח כיצד לבחור את הכרטיסייה המתאימה מתוך האפשרויות שעל השולחן.',
+      'איתי מתקשה להבין כיצד המשחק מתנהל ומה עליו לעשות במהלך הפעילות.'
     ]
   },
   {
     type: 'checkbox',
     title: '2. אילו מהפעולות הבאות יכולות לעזור לאיתי להשתתף בפעילות?',
+    hint: 'בחרו את כל התשובות הנכונות',
     options: [
       'להציג לאיתי מספר קטן יותר של כרטיסיות בכל פעם.',
-      'להניח את כל הכרטיסיות על השולחן ולבקש ממנו לבחור במהירות.',
+      'להציג לאיתי את כל הכרטיסיות, אך להדגיש עבורו את הכרטיסיות שנראות רלוונטיות.',
       'למיין את הכרטיסיות לקבוצות לפי צבע או צורה, כדי להקל על החיפוש.',
-      'להמשיך בפעילות כרגיל ולתת לאיתי להסתדר בעצמו.'
+      'להציע לאיתי לבחור כרטיסייה מתוך כלל הכרטיסיות, ולסייע לו רק אם יבקש עזרה.'
     ]
   },
   {
@@ -710,8 +744,8 @@ function renderAssessmentForm() {
       if (q.type === 'classify')
         return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1" aria-describedby="assessmentError${i} assessmentFeedback${i}"><legend>${q.title}</legend><p>${q.intro}</p>${q.statements.map((statement, s) => `<fieldset class="assessment-classify-item"><legend>${statement.text}</legend><div class="assessment-options assessment-classify-options">${q.categories.map((category, c) => `<label class="assessment-option"><input type="radio" name="assessmentAnswer${i}-${s}" value="${c}"><span>${category}</span></label>`).join('')}</div></fieldset>`).join('')}<p class="field-error" id="assessmentError${i}" aria-live="polite"></p><div class="question-feedback" id="assessmentFeedback${i}" hidden></div></fieldset>`;
       if (q.type !== 'order')
-        return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1" aria-describedby="assessmentError${i} assessmentFeedback${i}"><legend>${q.title}</legend><div class="assessment-options">${q.options.map((option, n) => `<label class="assessment-option"><input type="${q.type === 'radio' ? 'radio' : 'checkbox'}" name="assessmentAnswer${i}" value="${n}"><span>${option}</span></label>`).join('')}</div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p><div class="question-feedback" id="assessmentFeedback${i}" hidden></div></fieldset>`;
-      return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1" aria-describedby="assessmentError${i} assessmentFeedback${i}"><legend>${q.title}</legend><p>גררו את הפעולות וסדרו אותן לפי הרצף הנכון, מהפעולה הראשונה לאחרונה. אפשר גם לשבץ ולסדר באמצעות הכפתורים.</p><div class="assessment-sort-board"><div class="assessment-sort-bank" id="assessmentSortBank" aria-label="פעולות לסידור"></div><ol class="assessment-sort-list" id="assessmentSortSlots" aria-label="מקומות למיקום הפעולות לפי סדר ביצוע"></ol></div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p><div class="question-feedback" id="assessmentFeedback${i}" hidden></div></fieldset>`;
+        return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1" aria-describedby="assessmentError${i} assessmentFeedback${i}"><legend>${q.title}</legend>${q.hint ? `<p>${q.hint}</p>` : ''}<div class="assessment-options">${q.options.map((option, n) => `<label class="assessment-option"><input type="${q.type === 'radio' ? 'radio' : 'checkbox'}" name="assessmentAnswer${i}" value="${n}"><span>${option}</span></label>`).join('')}</div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p><div class="question-feedback" id="assessmentFeedback${i}" hidden></div></fieldset>`;
+      return `<fieldset class="assessment-question" id="assessmentQuestion${i}" tabindex="-1" aria-describedby="assessmentError${i} assessmentFeedback${i}"><legend>${q.title}</legend><p>גררו את הפעולות וסדרו אותן לפי הרצף הנכון, מהפעולה הראשונה לאחרונה.</p><div class="assessment-sort-board"><div class="assessment-sort-bank" id="assessmentSortBank" aria-label="פעולות לסידור"></div><ol class="assessment-sort-list" id="assessmentSortSlots" aria-label="מקומות למיקום הפעולות לפי סדר ביצוע"></ol></div><p class="field-error" id="assessmentError${i}" aria-live="polite"></p><div class="question-feedback" id="assessmentFeedback${i}" hidden></div></fieldset>`;
     })
     .join('');
   renderAssessmentOrder();
