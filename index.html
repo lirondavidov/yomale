@@ -9,7 +9,7 @@
   <meta property="og:description" content="יחידת למידה קצרה למדריכים: איך מתאימים פעילות קבוצתית כך שכל משתתף יוכל לקחת בה חלק.">
   <title>מתאימים פעילות לקבוצה | יומלא</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=34">
+  <link rel="stylesheet" href="css/styles.css?v=37">
 </head>
 <body>
   <a class="skip-link" href="#top">דילוג לתוכן הראשי</a>
@@ -38,7 +38,7 @@
           <p class="eyebrow">יחידת למידה למובילים ומובילות</p>
           <h1 id="hero-title">מתאימים פעילות לקבוצה</h1>
           <p class="hero-lead">יש לכם רעיון לפעילות קבוצתית, אבל איך תוודאו שכל המשתתפים יוכלו לקחת בה חלק?</p>
-          <p>כל קבוצה מורכבת ממשתתפים עם צרכים והעדפות שונות. ביחידה הזו נכיר שלושה משתתפים ונלמד כיצד התאמות בהוראות, בסביבה ובדרך ההשתתפות יכולות לעזור לכל אחד מהם.</p>
+          <p class="hero-text">כל קבוצה מורכבת ממשתתפים עם צרכים והעדפות שונות. ביחידה הזו נכיר שלושה משתתפים ונלמד כיצד התאמות בהוראות, בסביבה ובדרך ההשתתפות יכולות לעזור לכל אחד מהם.</p>
           <a class="btn btn-primary btn-lg" href="#people">בואו נתחיל <span aria-hidden="true">←</span></a>
         </div>
         <div class="hero-art"><img src="images/hero-image.webp" alt="" width="1327" height="1186"></div>
@@ -110,6 +110,9 @@
           <h3 class="assessment-part-title">חלק א׳ – מתמודדים עם מקרה חדש</h3>
           <div class="case-box" id="assessmentCase"><h3>מקרה חדש – מה הייתם עושים?</h3><p>במהלך פעילות קבוצתית להרכבת תמונה מכרטיסיות נייר, המדריך מניח על השולחן את כל הכרטיסיות שהוכנו מראש.</p><p>איתי, אחד המשתתפים בקבוצה, מסתכל על הכרטיסיות ומנסה למצוא את החלק המתאים לתמונה. לאחר כמה ניסיונות הוא מתקשה לבחור, מתחיל להזיז את הכרטיסיות ואומר:</p><blockquote>"יש כאן יותר מדי כרטיסיות, אני לא מצליח למצוא את מה שאני מחפש!”</blockquote><p class="mb-0">המדריך רוצה לעזור לאיתי להשתתף בפעילות, אבל לא בטוח כיצד כדאי להתאים אותה.</p></div>
           <div id="assessmentQuestions"></div>
+          <div class="assessment-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="checkAssessment">בדיקת התשובות</button>
+          </div>
           <section class="assessment-part" aria-labelledby="assessmentPartB">
             <h3 class="assessment-part-title" id="assessmentPartB">חלק ב׳ – מתאימים את הפעילות למאיה</h3>
             <div class="case-box" id="mayaCase"><p>בקבוצה משתתפת גם מאיה. לפני הפעילות היא סיפרה:</p><blockquote>„רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות.”</blockquote></div>
@@ -122,13 +125,11 @@
               <div class="question-feedback" id="openAnswerFeedback" hidden></div>
             </div>
           </section>
-          <div class="assessment-actions" id="assessmentActions">
-            <div class="assessment-buttons">
-              <button type="button" class="btn btn-primary btn-lg" id="checkAssessment">בדיקה</button>
-              <button type="button" class="btn btn-primary btn-lg" id="submitAssessment">שליחה</button>
-            </div>          </div>
           <div class="assessment-completion" id="assessmentCompletion" tabindex="-1" hidden></div>
         </form>
+        <div class="assessment-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="submitAssessment">שליחה והגשת הלומדה</button>
+        </div>
         <dialog class="assessment-dialog" id="submitConfirmDialog" aria-labelledby="submitConfirmTitle" aria-describedby="submitConfirmText">
           <h4 id="submitConfirmTitle">שליחת הטופס</h4>
           <p id="submitConfirmText">לאחר השליחה לא ניתן יהיה לערוך את התשובות או לבדוק אותן שוב. לשלוח את הטופס?</p>
@@ -177,6 +178,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/DrawSVGPlugin.min.js"></script>
   <script src="SCORM_API_wrapper.js"></script>
-  <script src="js/app.js?v=34"></script>
+  <script src="js/app.js?v=40"></script>
 </body>
 </html>

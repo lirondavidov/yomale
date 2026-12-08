@@ -987,33 +987,34 @@ function assessmentFeedback() {
     correctOrder = assessmentOrder.join(',') === '0,1,2,3',
     q1 =
       answer1 === 1
-        ? 'נכון! זיהיתם שהקושי של איתי נובע מכמות הכרטיסיות שמוצגות בפניו בבת אחת. ריבוי האפשרויות מקשה עליו לאתר את הכרטיסייה המתאימה. חשוב לזהות את החסם בפעילות עצמה ולא להסיק מיד שהמשתתף אינו מעוניין לקחת חלק.'
-        : 'לא בדיוק. נסו להתמקד במה שאיתי מתאר ובמה שקורה בזמן שהוא מנסה לבחור כרטיסייה. מה במצב הקיים מקשה עליו למצוא את מה שהוא מחפש?',
+        ? 'זיהיתם שהקושי של איתי נובע מכמות הכרטיסיות שמוצגות בפניו בבת אחת. ריבוי האפשרויות מקשה עליו לאתר את הכרטיסייה המתאימה. חשוב לזהות את החסם בפעילות עצמה ולא להסיק מיד שהמשתתף אינו מעוניין לקחת חלק.'
+        : 'נסו להתמקד במה שאיתי מתאר ובמה שקורה בזמן שהוא מנסה לבחור כרטיסייה. מה במצב הקיים מקשה עליו למצוא את מה שהוא מחפש?',
+    /* Q2: at least one correct option is chosen; hasWrong2 adds a wrong one (shown as partial, still 0 points). */
+    hasCorrect2 = answers2.some(value => [0, 2].includes(value)),
+    hasWrong2 = answers2.some(value => [1, 3].includes(value)),
     q2 =
       answers2.length === 2 && answers2.includes(0) && answers2.includes(2)
-        ? 'מצוין! בחרתם התאמות שמצמצמות את העומס ומקלות על איתי לאתר את הכרטיסייה המתאימה. הצגת מספר קטן יותר של כרטיסיות ומיונן לקבוצות יכולות להפוך את הבחירה לברורה ונוחה יותר.'
-        : answers2.some(value => [0, 2].includes(value)) &&
-            !answers2.some(value => [1, 3].includes(value))
+        ? 'בחרתם התאמות שמצמצמות את העומס ומקלות על איתי לאתר את הכרטיסייה המתאימה. הצגת מספר קטן יותר של כרטיסיות ומיונן לקבוצות יכולות להפוך את הבחירה לברורה ונוחה יותר.'
+        : hasCorrect2 && !hasWrong2
           ? 'אתם בכיוון הנכון! זיהיתם התאמה אחת שיכולה לסייע לאיתי, אך קיימת אפשרות נוספת שיכולה להקל עליו. חשבו כיצד אפשר גם לצמצם את כמות האפשרויות וגם לארגן אותן בצורה ברורה יותר.'
-          : 'לא בדיוק. חשבו מה מקשה על איתי כרגע: ריבוי הכרטיסיות והקושי למצוא את הכרטיסייה המתאימה. כדאי לבחור פעולות שמפחיתות את העומס ומארגנות את החומרים בצורה ברורה, ולא כאלה שמשאירות את המצב כפי שהוא.',
+          : hasCorrect2
+            ? 'יש בבחירה שלכם פעולה שיכולה לעזור לאיתי, אבל גם פעולה שמשאירה לפניו את כל הכרטיסיות בבת אחת. בדקו שוב איזו פעולה מפחיתה את העומס?'
+            : 'חשבו מה מקשה על איתי כרגע, כדאי לבחור פעולות שמפחיתות את העומס ומארגנות את החומרים בצורה ברורה.',
     q3 = correctOrder
-      ? 'נכון מאוד! התאמה טובה מתחילה בהתבוננות ובהבנת הקושי, ממשיכה בבירור הצורך וההעדפה של המשתתף, ורק לאחר מכן בבחירת ההתאמה ובבדיקה אם היא אכן עוזרת.'
-      : 'לא בדיוק. חשוב לא למהר לשנות את הפעילות לפני שמבינים מה מקשה על המשתתף. קודם מתבוננים ושואלים, לאחר מכן בוחרים התאמה ובודקים אם היא עוזרת.',
+      ? 'התאמה טובה מתחילה בהתבוננות ובהבנת הקושי, ממשיכה בבירור הצורך וההעדפה של המשתתף, ורק לאחר מכן בבחירת ההתאמה ובבדיקה אם היא אכן עוזרת.'
+      : 'חשבו על כל פעולה: מה צריך לדעת לפני שמבצעים אותה? ומה אפשר לבדוק רק אחרי שכבר ניסינו התאמה?',
     classify = assessmentClassifyResult(),
     q4 =
       classify.correctCount === 5
-        ? 'מצוין! הבחנתם בין מה שאיתי עשה ואמר במקרה לבין מה שעוד לא ידוע עליו. לפני שבוחרים התאמה, כדאי לברר את הדברים האלה עם איתי, למשל לשאול אותו או להראות לו את התמונה השלמה.'
+        ? 'הבחנתם בין מה שאיתי עשה ואמר במקרה לבין מה שעוד לא ידוע עליו. לפני שבוחרים התאמה, כדאי לברר את הדברים שלא ידועים עם איתי.'
         : classify.correctCount >= 3
-          ? `אתם בכיוון הנכון. מה שאיתי עשה ואמר ידוע לנו מהמקרה, אבל דברים שהמקרה לא מספר עליהם צריך לברר לפני שמחליטים. כדאי לבדוק שוב: ${classify.wrong.map(statement => statement.text).join(' · ')}`
-          : 'לא בדיוק. ידוע לנו רק מה שמתואר במקרה: מה שאיתי עשה ואמר. כל דבר אחר, למשל אם הוא מכיר את התמונה השלמה או אם הוא מעדיף לעבוד בזוג, הוא מידע שחסר וצריך לברר לפני שבוחרים התאמה.';
+          ? 'חלק מהמשפטים סימנתם נכון, אבל לא את כולם. חזרו לתיאור המקרה ובדקו לגבי כל משפט: האם זה כתוב שם, או שזו השערה?'
+          : 'קראו שוב את תיאור המקרה ושימו לב מה איתי עשה ומה הוא אמר.';
   return [
     { correct: answer1 === 1, text: q1, answer: assessmentItems[0].options[answer1] },
     {
       correct: answers2.length === 2 && answers2.includes(0) && answers2.includes(2),
-      partial:
-        answers2.length > 0 &&
-        !answers2.some(value => [1, 3].includes(value)) &&
-        answers2.some(value => [0, 2].includes(value)),
+      partial: hasCorrect2,
       text: q2,
       answer: answers2.map(value => assessmentItems[1].options[value]).join(' · ')
     },
@@ -1049,10 +1050,14 @@ function assessmentQuestionComplete(index) {
   if (index === 2) return !assessmentOrder.includes(null);
   return !assessmentClassifyResult().choices.includes(null);
 }
-/* True when every question is answered and question 5 meets its conditions. */
+/* Part A (questions 1–4) is complete: enough for "check". */
+function assessmentPartAComplete() {
+  return [0, 1, 2, 3].every(assessmentQuestionComplete);
+}
+/* The whole form is complete and question 5 meets its conditions: needed for "submit". */
 function assessmentFormComplete() {
   return (
-    [0, 1, 2, 3].every(assessmentQuestionComplete) &&
+    assessmentPartAComplete() &&
     validateOpenAnswer(document.querySelector('#openAnswer').value).kind === 'valid'
   );
 }
@@ -1075,9 +1080,10 @@ function assessmentFocusTarget(index) {
     `#assessmentQuestion${index} input:not([disabled]), #assessmentQuestion${index} button:not([disabled])`
   );
 }
-/* Runs after an attempt to check or submit an incomplete form: marks every question that needs a fix, then
-   scrolls to the first one (in page order) and moves focus into it. */
-function showAssessmentValidation() {
+/* Runs after an attempt to check an incomplete part A, or to submit an incomplete form (includeOpen: question 5
+   too): marks every question that needs a fix, then scrolls to the first one (in page order) and moves focus
+   into it. */
+function showAssessmentValidation(includeOpen) {
   let first = null;
   [0, 1, 2, 3].forEach(index => {
     const complete = assessmentQuestionComplete(index);
@@ -1085,9 +1091,11 @@ function showAssessmentValidation() {
     if (!complete && !first)
       first = { question: document.querySelector(`#assessmentQuestion${index}`), target: assessmentFocusTarget(index) };
   });
-  openAnswerChecked = true;
-  if (!showOpenAnswerValidation(true) && !first)
-    first = { question: document.querySelector('#openQuestion'), target: document.querySelector('#openAnswer') };
+  if (includeOpen) {
+    openAnswerChecked = true;
+    if (!showOpenAnswerValidation(true) && !first)
+      first = { question: document.querySelector('#openQuestion'), target: document.querySelector('#openAnswer') };
+  }
   if (!first) return;
   first.question.scrollIntoView({ block: 'start' });
   (first.target || first.question).focus({ preventScroll: true });
@@ -1104,12 +1112,11 @@ function clearFixedAssessmentErrors() {
 function updateAssessmentReadiness() {
   if (assessmentLocked) return;
   clearFixedAssessmentErrors();
-  const complete = assessmentFormComplete();
-  /* "Check" also needs a change since the last check; "submit" only needs a complete, valid form. */
+  /* "Check" needs a complete part A and a change in it since the last check; "submit" a complete, valid form. */
   document
     .querySelector('#checkAssessment')
-    .setAttribute('aria-disabled', String(!complete || !assessmentChangedSinceCheck()));
-  document.querySelector('#submitAssessment').setAttribute('aria-disabled', String(!complete));
+    .setAttribute('aria-disabled', String(!assessmentPartAComplete() || !assessmentChangedSinceCheck()));
+  document.querySelector('#submitAssessment').setAttribute('aria-disabled', String(!assessmentFormComplete()));
   saveAssessmentDraft();
 }
 /* ========== Assessment - feedback under each question ========== */
@@ -1123,11 +1130,13 @@ function assessmentAnswerSnapshots() {
     document.querySelector('#openAnswer').value
   ];
 }
-/* True before the first check, or when any answer differs from the last check (changing an answer and then
-   changing it back counts as no change). */
+/* True before the first check, or when an answer in part A differs from the last check (changing an answer and
+   then changing it back counts as no change; question 5 is not part of the check). */
 function assessmentChangedSinceCheck() {
   if (!checkedAnswerSnapshots) return true;
-  return assessmentAnswerSnapshots().some((answer, index) => answer !== checkedAnswerSnapshots[index]);
+  return assessmentAnswerSnapshots()
+    .slice(0, 4)
+    .some((answer, index) => answer !== checkedAnswerSnapshots[index]);
 }
 /* Builds one paragraph with plain text (all feedback is inserted as text, never as HTML). */
 function feedbackParagraph(className, text) {
@@ -1136,9 +1145,9 @@ function feedbackParagraph(className, text) {
   paragraph.textContent = text;
   return paragraph;
 }
-/* Shows the existing feedback under questions 1–4 and the acknowledgement under question 5. Feedback stays
-   visible after an answer is changed, until the next check replaces it. */
-function showAssessmentFeedback() {
+/* Shows the existing feedback under questions 1–4 and, after the submission (includeOpen), the acknowledgement
+   under question 5. Feedback stays visible after an answer is changed, until the next check replaces it. */
+function showAssessmentFeedback(includeOpen = false) {
   assessmentFeedback().forEach((item, index) => {
     const box = document.querySelector(`#assessmentFeedback${index}`),
       kind = item.correct ? 'correct' : item.partial ? 'partial' : 'wrong',
@@ -1156,17 +1165,18 @@ function showAssessmentFeedback() {
     box.replaceChildren(result);
     box.hidden = false;
   });
+  if (!includeOpen) return;
   const openBox = document.querySelector('#openAnswerFeedback');
   openBox.replaceChildren(feedbackParagraph('feedback success', 'התשובה התקבלה.'));
   openBox.hidden = false;
 }
 /* ========== Assessment - check ========== */
-/* Runs only when every question is complete and something changed since the last check (this also blocks a
-   double click: right after a check nothing has changed). */
+/* Checks part A (questions 1–4) only. Runs when it is complete and something in it changed since the last check
+   (this also blocks a double click: right after a check nothing has changed). */
 function runAssessmentCheck() {
   if (assessmentLocked || assessmentBusy) return;
-  if (!assessmentFormComplete()) {
-    showAssessmentValidation();
+  if (!assessmentPartAComplete()) {
+    showAssessmentValidation(false);
     return;
   }
   if (!assessmentChangedSinceCheck()) return;
@@ -1187,7 +1197,7 @@ function runAssessmentCheck() {
 function requestAssessmentSubmit() {
   if (assessmentLocked || assessmentBusy) return;
   if (!assessmentFormComplete()) {
-    showAssessmentValidation();
+    showAssessmentValidation(true);
     return;
   }
   document.querySelector('#submitConfirmDialog').showModal();
@@ -1201,7 +1211,8 @@ function lockAssessmentForm() {
     .forEach(control => (control.disabled = true));
   document.querySelector('#openAnswer').readOnly = true;
   renderAssessmentOrder();
-  document.querySelector('#assessmentActions').hidden = true;
+  /* "Check" (end of part A) and "submit" (below the form) */
+  document.querySelectorAll('.assessment-actions').forEach(actions => (actions.hidden = true));
 }
 /* Closing message inside the assessment form, under the questions: the score out of 100 (rounded for display;
    the exact value is kept for the LMS in a later stage) and only the pass or fail sentence that applies. */
@@ -1238,7 +1249,7 @@ function finalizeAssessment() {
   assessmentBusy = true;
   /* Keep the Q5 answer exactly as written (for the LMS report in a later stage). */
   submittedOpenAnswer = document.querySelector('#openAnswer').value;
-  showAssessmentFeedback();
+  showAssessmentFeedback(true);
   checkedAnswerSnapshots = assessmentAnswerSnapshots();
   lockAssessmentForm();
   /* Inside Moodle the success message appears only when Moodle reported that the submission was saved. Outside
@@ -1427,11 +1438,11 @@ function interactionTime() {
   const now = new Date();
   return [now.getHours(), now.getMinutes(), now.getSeconds()].map(value => String(value).padStart(2, '0')).join(':');
 }
-/* The five records of one event, as in the spec's mapping table (part 4): id prefix r{round}_c{check}_ for a
-   check and r{round}_final_ for the submission. The result of questions 1–4 comes from the existing feedback
-   ("correct" only when fully correct; a partial answer is reported as wrong). Question 5 is not scored: the text
-   in the field on a check, submittedOpenAnswer on the submission, always neutral. Every student_response is cut
-   to 255 characters as a safeguard (the form already limits question 5). */
+/* The records of one event, as in the spec's mapping table (part 4): four for a check (questions 1–4, id prefix
+   r{round}_c{check}_) and five for the submission (r{round}_final_). The result of questions 1–4 comes from the
+   existing feedback ("correct" only when fully correct; a partial answer is reported as wrong). Question 5 is
+   not checked or scored: submittedOpenAnswer is reported on the submission only, always neutral. Every
+   student_response is cut to 255 characters as a safeguard (the form already limits question 5). */
 function buildInteractionRecords(isFinal) {
   const prefix = isFinal ? `r${lms.round}_final_` : `r${lms.round}_c${assessmentCheckCount}_`,
     feedback = assessmentFeedback(),
@@ -1444,8 +1455,7 @@ function buildInteractionRecords(isFinal) {
     q3 = assessmentOrder.map(interactionLetter).join(','),
     q4 = assessmentClassifyResult()
       .choices.map((choice, s) => `${s + 1}.${interactionLetter(choice)}`)
-      .join(','),
-    q5 = isFinal ? submittedOpenAnswer : document.querySelector('#openAnswer').value;
+      .join(',');
   const scored = (id, type, pattern, response, item) => ({
     id: prefix + id,
     type,
@@ -1455,13 +1465,23 @@ function buildInteractionRecords(isFinal) {
     result: item.correct ? 'correct' : 'wrong',
     time
   });
-  return [
+  const records = [
     scored('q1_barrier', 'choice', 'b', q1 ? interactionLetter(Number(q1.value)) : '', feedback[0]),
     scored('q2_adjustments', 'choice', 'a,c', q2, feedback[1]),
     scored('q3_order', 'sequencing', 'a,b,c,d', q3, feedback[2]),
-    scored('q4_known_or_check', 'matching', '1.b,2.a,3.b,4.a,5.b', q4, feedback[3]),
-    { id: `${prefix}q5_maya_open`, type: 'fill-in', pattern: null, weighting: '0', response: q5, result: 'neutral', time }
-  ].map(record => ({ ...record, response: record.response.slice(0, 255) }));
+    scored('q4_known_or_check', 'matching', '1.b,2.a,3.b,4.a,5.b', q4, feedback[3])
+  ];
+  if (isFinal)
+    records.push({
+      id: `${prefix}q5_maya_open`,
+      type: 'fill-in',
+      pattern: null,
+      weighting: '0',
+      response: submittedOpenAnswer,
+      result: 'neutral',
+      time
+    });
+  return records.map(record => ({ ...record, response: record.response.slice(0, 255) }));
 }
 /* Writes the records after the existing ones: index n = cmi.interactions._count, read just before writing.
    Field order per record: id, type, correct_responses.0.pattern (not for question 5), weighting,
@@ -1586,7 +1606,7 @@ function saveAssessmentDraft() {
    later launch, once the server state shows the submission. It is kept as not submitted, so the answers can be
    restored and sent again. */
 /* "attempted" is true when a server save was tried (not blocked), so a failure message is shown only then. The
-   five interactions of the event (check or submission) are written in the same commit as suspend_data; the
+   interactions of the event (four for a check, five for the submission) are written in the same commit as suspend_data; the
    submission also writes the score and status. */
 function saveLmsProgress(submitted = false) {
   if (!lms.draftEnabled || !lmsCanWrite()) return { attempted: false, saved: false, kept: false };
@@ -1690,7 +1710,7 @@ function showLockedAssessment(state, reviewMode) {
   const hasAnswers = stateHasAnswers(state);
   if (hasAnswers) restoreAssessmentState(state);
   if (hasAnswers && (state.sub || !reviewMode)) {
-    showAssessmentFeedback();
+    showAssessmentFeedback(true);
     lockAssessmentForm();
     renderAssessmentSummary(false);
   } else lockAssessmentForm();
