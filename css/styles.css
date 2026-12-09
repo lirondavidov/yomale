@@ -256,7 +256,9 @@ p {
     padding-top: 1rem
 }
 
-.lms-status-notice {
+/* The same note style is used under the locked submit button (preview and review) */
+.lms-status-notice,
+.assessment-actions-note {
     display: flex;
     align-items: flex-start;
     gap: .65rem;
@@ -270,11 +272,13 @@ p {
     font-weight: 500
 }
 
-.lms-status-notice[hidden] {
+.lms-status-notice[hidden],
+.assessment-actions-note[hidden] {
     display: none
 }
 
-.lms-status-notice::before {
+.lms-status-notice::before,
+.assessment-actions-note::before {
     content: "!";
     flex: 0 0 auto;
     display: grid;
@@ -1709,12 +1713,11 @@ blockquote {
     text-align: center;
 }
 
-/* Why submitting is not possible (outside Moodle, preview, review), under the locked submit button */
+/* Why submitting is not possible (preview, review), under the locked submit button: the notice style above,
+   as wide as the form above it */
 .assessment-actions-note {
-    max-width: 34rem;
-    margin: .85rem auto 0;
-    color: var(--ink);
-    font-size: 1.125rem
+    margin: .85rem 0 0;
+    text-align: start
 }
 
 /* The final submit button is a little larger than the other buttons */
