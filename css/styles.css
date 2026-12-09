@@ -1709,6 +1709,14 @@ blockquote {
     text-align: center;
 }
 
+/* Why submitting is not possible (outside Moodle, preview, review), under the locked submit button */
+.assessment-actions-note {
+    max-width: 34rem;
+    margin: .85rem auto 0;
+    color: var(--ink);
+    font-size: 1.125rem
+}
+
 /* The final submit button is a little larger than the other buttons */
 #submitAssessment {
     padding: .9rem 2.25rem;

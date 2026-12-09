@@ -1141,7 +1141,9 @@ function updateAssessmentReadiness() {
   document
     .querySelector('#checkAssessment')
     .setAttribute('aria-disabled', String(!assessmentPartAComplete() || !assessmentChangedSinceCheck()));
-  document.querySelector('#submitAssessment').setAttribute('aria-disabled', String(!assessmentFormComplete()));
+  document
+    .querySelector('#submitAssessment')
+    .setAttribute('aria-disabled', String(!!submitUnavailableReason || !assessmentFormComplete()));
   saveAssessmentDraft();
 }
 /* ========== Assessment - feedback under each question ========== */
@@ -1218,9 +1220,27 @@ function runAssessmentCheck() {
   firstQuestion.focus({ preventScroll: true });
   assessmentBusy = false;
 }
+/* ========== Assessment - submit unavailable (outside Moodle, preview, review) ========== */
+/* Why the submission is not possible on this launch ('' when it is). In preview and review the submit button stays
+   visible but locked (aria-disabled, still focusable), with the reason under it, read with the button
+   (aria-describedby). Outside Moodle the submit button is not shown at all. */
+let submitUnavailableReason = '';
+function setSubmitUnavailable(reason) {
+  submitUnavailableReason = reason;
+  const note = document.querySelector('#submitUnavailableNote'),
+    submit = document.querySelector('#submitAssessment');
+  note.textContent = reason;
+  note.hidden = false;
+  submit.setAttribute('aria-describedby', 'submitUnavailableNote');
+  submit.setAttribute('aria-disabled', 'true');
+}
+function hideSubmit() {
+  submitUnavailableReason = 'outside';
+  document.querySelector('#submitAssessment').closest('.assessment-actions').hidden = true;
+}
 /* ========== Assessment - final submission ========== */
 function requestAssessmentSubmit() {
-  if (assessmentLocked || assessmentBusy) return;
+  if (assessmentLocked || assessmentBusy || submitUnavailableReason) return;
   if (!assessmentFormComplete()) {
     showAssessmentValidation(true);
     return;
@@ -1351,6 +1371,8 @@ const LMS_MESSAGES = {
     'במכשיר הזה נמצאו תשובות מכניסה קודמת שבה החיבור למערכת הלמידה לא אומת. לא ניתן לשייך אותן בבטחה לניסיון הזה, ולכן הן לא שוחזרו.',
   review: 'הטופס פתוח לצפייה בלבד. לא ניתן לערוך תשובות או לשמור שינויים.',
   browse: 'תצוגה מקדימה: הלומדה מוצגת לצפייה בלבד, והתשובות לא נשמרות.',
+  submitBrowse: 'במצב תצוגה מקדימה הלומדה מוצגת לצפייה בלבד והתשובות לא נשלחות.',
+  submitReview: 'במצב צפייה לא ניתן לערוך תשובות או לשמור שינויים.',
   outside: 'היחידה פתוחה מחוץ למערכת הלמידה, ולכן התשובות והציון לא יישמרו.',
   outsideFinished: 'סיימת את ההערכה. התשובות לא נשמרו במערכת הלמידה.',
   outsideScoreNote: 'הציון לא דווח למערכת הלמידה.',
@@ -1739,8 +1761,20 @@ function showLockedAssessment(state, reviewMode) {
     lockAssessmentForm();
     renderAssessmentSummary(false);
   } else lockAssessmentForm();
-  if (reviewMode) showLmsNotice(lms.mode === 'browse' ? LMS_MESSAGES.browse : LMS_MESSAGES.review);
+  if (reviewMode) {
+    showLmsNotice(LMS_MESSAGES.review);
+    showLockedAssessmentButtons();
+  }
   else if (!hasAnswers) showSessionStatus(LMS_MESSAGES.alreadySubmitted);
+}
+/* Review mode: the check and submit buttons stay visible but locked (aria-disabled; their clicks do nothing while
+   the form is locked), with the reason under the submit button. */
+function showLockedAssessmentButtons() {
+  document.querySelectorAll('.assessment-actions').forEach(actions => (actions.hidden = false));
+  const check = document.querySelector('#checkAssessment');
+  check.disabled = false;
+  check.setAttribute('aria-disabled', 'true');
+  setSubmitUnavailable(LMS_MESSAGES.submitReview);
 }
 /* ========== Moodle - greeting and status notice at the top of the page ========== */
 /* Status notice under the greeting (outside Moodle, review, browse); plain text only. */
@@ -1756,7 +1790,11 @@ function renderLmsHeader() {
   document.querySelector('#learnerGreeting').textContent = lms.firstName
     ? `שלום ${lms.firstName}, איזה כיף שהצטרפת!`
     : 'שלום, איזה כיף שהצטרפת!';
-  if (!lms.connected && !lms.connectionFailed) showLmsNotice(LMS_MESSAGES.outside);
+  if (!lms.connected && !lms.connectionFailed) {
+    showLmsNotice(LMS_MESSAGES.outside);
+    /* Outside Moodle: answering and checking work, and there is no submit button. */
+    hideSubmit();
+  }
 }
 /* ========== Moodle - resume dialog ========== */
 const resumeDialog = document.querySelector('#resumeDialog'),
@@ -1885,7 +1923,13 @@ function startLmsSession() {
     status = (lms.statusAtLaunch = lmsGet('cmi.core.lesson_status') || ''),
     submittedStatus = status === 'passed' || status === 'failed';
 
-  /* Review / browse: a locked view of what the server holds, no dialog and no writing. */
+  /* Browse (preview): the form can be answered and checked, nothing is saved or sent, and submitting is locked. */
+  if (lms.mode === 'browse') {
+    showLmsNotice(LMS_MESSAGES.browse);
+    setSubmitUnavailable(LMS_MESSAGES.submitBrowse);
+    return;
+  }
+  /* Review: a locked view of what the server holds, no dialog and no writing. */
   if (mode !== null && lms.mode !== 'normal') {
     showLockedAssessment(server, true);
     return;
