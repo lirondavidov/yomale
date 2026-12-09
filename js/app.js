@@ -305,42 +305,54 @@ function positionStations() {
     node.style.setProperty('--station-y', `${point.y - bounds.top}px`);
   });
 }
-/* Instantly draws every route version: segments before stationIndex fully, the rest empty. Uses stroke-dash styles when GSAP or DrawSVGPlugin is not loaded. */
+/* Length of a route segment in screen pixels. The route paths use non-scaling-stroke, so the browser measures
+   their dash pattern in screen pixels; on wide screens the stretched route is longer on screen than in SVG
+   units, and a dash based on the SVG length would repeat and leave a gap. */
+function routeScreenLength(path) {
+  const matrix = path.getScreenCTM();
+  if (!matrix) return path.getTotalLength();
+  const total = path.getTotalLength();
+  let length = 0,
+    previous = path.getPointAtLength(0).matrixTransform(matrix);
+  for (let i = 1; i <= 48; i++) {
+    const point = path.getPointAtLength((total * i) / 48).matrixTransform(matrix);
+    length += Math.hypot(point.x - previous.x, point.y - previous.y);
+    previous = point;
+  }
+  return length;
+}
+/* Draws the given share (0 to 1) of a route segment, from its start. The gap is longer than the whole segment,
+   so the drawn part never repeats. An empty segment is hidden (its round cap would otherwise show as a dot). */
+function drawRouteSegment(path, share, screenLength = routeScreenLength(path)) {
+  path.style.visibility = share > 0 ? '' : 'hidden';
+  path.style.strokeDasharray = share >= 1 ? 'none' : `${share * screenLength}px ${screenLength * 2 + 10}px`;
+  path.style.strokeDashoffset = '0';
+}
+/* Instantly draws every route version: segments before stationIndex fully, the rest empty. */
 function setRouteProgress(stationIndex) {
   document.querySelectorAll('.station-route').forEach(svg =>
-    routeSegments(svg).forEach((path, i) => {
-      const complete = i < stationIndex;
-      if (window.gsap && window.DrawSVGPlugin)
-        gsap.set(path, { drawSVG: complete ? '0% 100%' : '0% 0%' });
-      else {
-        const length = path.getTotalLength();
-        path.style.strokeDasharray = `${length} ${length}`;
-        path.style.strokeDashoffset = complete ? '0' : `${length}`;
-      }
-    })
+    routeSegments(svg).forEach((path, i) => drawRouteSegment(path, i < stationIndex ? 1 : 0))
   );
 }
-/* Animates the next segment of the visible route with GSAP DrawSVGPlugin (1.2s, power2.inOut), then calls onComplete. With reduced motion, or without GSAP, DrawSVGPlugin or the segment, the route is drawn instantly instead. While routeAnimating is true, station clicks and the Next button are ignored. */
+/* Animates the next segment of the visible route with GSAP (1.2s, power2.inOut), then calls onComplete. With reduced motion, or without GSAP or the segment, the route is drawn instantly instead. While routeAnimating is true, station clicks and the Next button are ignored. */
 function advanceRoute(nextStation, onComplete) {
   const svg = [...document.querySelectorAll('.station-route')].find(
     item => item.getClientRects().length
   );
   const path = svg && routeSegments(svg)[nextStation - 1];
-  if (
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    !window.gsap ||
-    !window.DrawSVGPlugin ||
-    !path
-  ) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !path) {
     setRouteProgress(nextStation);
     onComplete();
     return;
   }
   routeAnimating = true;
-  routeTween = gsap.to(path, {
+  const screenLength = routeScreenLength(path),
+    progress = { share: 0 };
+  routeTween = gsap.to(progress, {
     duration: 1.2,
     ease: 'power2.inOut',
-    drawSVG: '0% 100%',
+    share: 1,
+    onUpdate: () => drawRouteSegment(path, progress.share, screenLength),
     onComplete: () => {
       routeTween = null;
       routeAnimating = false;
@@ -412,7 +424,7 @@ function showStation() {
   }
   const next =
     activeStation < 3
-      ? `<button class="btn btn-primary" id="nextStation" ${activeStation === 2 && selectedParticipation === null ? 'disabled' : ''}>המשך לשלב הבא</button>`
+      ? `<button class="btn btn-primary" id="nextStation">המשך לשלב הבא</button>`
       : '';
   document.querySelector('#stationContent').innerHTML =
     `<div class="station-content-layout"><div class="station-content-copy"><h4>${title}</h4><p>${text}</p>${extra}</div><div class="station-content-media"><img class="station-content-image" src="${imageSrc}" alt="${imageAlt}" width="1060" height="597" loading="lazy">${info}</div>${next ? `<div class="station-content-actions">${next}</div>` : ''}</div>`;
@@ -427,8 +439,6 @@ function showStation() {
       const image = document.querySelector('.station-content-image');
       image.src = participationImages[selectedParticipation];
       image.alt = name;
-      const nextButton = document.querySelector('#nextStation');
-      if (nextButton) nextButton.disabled = false;
     })
   );
   /* Next: on an already opened station, move forward and focus the new Next button (or the station button on the last station); on the newest station, animate the route and unlock the next one. */
