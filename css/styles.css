@@ -519,12 +519,55 @@ p {
     flex-shrink: 0;
     min-height: 0;
     margin: 0;
-    padding: .15rem 1rem .15rem 0;
-    border-right: 5px solid var(--person-accent);
+    padding: 0;
+    border: 0;
     font-size: clamp(1.3125rem,5.1cqi,1.75rem);
     font-weight: 800;
     line-height: 1.4;
     text-align: center
+}
+
+.quote-mark-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor
+}
+
+/* Quotation marks in the card's accent colour (decorative, hidden from screen readers): an opening mark before the text (raised, thin tail toward the text) and a closing mark after it (lowered,
+   mirrored so its thin tail also points toward the text). Both are half transparent and slip a little under the
+   text (negative margin, painted behind it). */
+.quote-mark {
+    position: relative;
+    z-index: -1;
+    display: inline-block;
+    width: 1.6em;
+    height: 1.13em;
+    margin: 0;
+    color: var(--person-accent);
+    opacity: .45
+}
+
+.quote-nowrap {
+    white-space: nowrap
+}
+
+.quote-mark-open {
+    margin-inline-end: -.45em;
+    vertical-align: .3em
+}
+
+.quote-mark-close {
+    margin-inline-start: -.45em;
+    vertical-align: -.55em
+}
+
+.quote-mark-open .quote-mark-icon {
+    transform: scaleY(-1)
+}
+
+.quote-mark-close .quote-mark-icon {
+    transform: scaleX(-1)
 }
 
 .person-detail {
@@ -2168,24 +2211,66 @@ blockquote {
     background: #fff3d8;
 }
 
+/* Wide screens: the same frame height in every step (enough for the tallest step, step 3), so the frame does not
+   jump between steps. The text sits a little below the top, the Next button near the bottom of the frame (with a
+   small gap), and the image is centred in the frame's height. */
+@media (min-width: 992px) {
+    .noam-route #stationContent {
+        display: grid;
+        min-height: 19.75rem;
+    }
+
+    .station-content-copy {
+        margin-top: .75rem;
+    }
+
+    .station-content-actions {
+        align-self: end;
+        margin-bottom: .5rem;
+    }
+
+    .station-content-media {
+        align-self: center;
+    }
+}
+
+/* Tablets (768px to 991.98px) keep the original layout (the text and button centred together beside the image), with
+   a narrower image column so the text has more room; .noam-route makes these win over the general rules below) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .noam-route .station-content-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(12rem, .75fr);
+        grid-template-rows: none;
+        gap: 0 1.5rem;
+        align-items: center;
+    }
+
+    .noam-route .station-content-copy {
+        align-self: end;
+    }
+
+    .noam-route .station-content-actions {
+        align-self: start;
+    }
+}
+
+/* Text and Next button at the top on the right, a smaller image on the left (the image column is at most 22rem) */
 .station-content-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, .85fr);
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 22rem);
+    grid-template-rows: auto 1fr;
     grid-template-areas: "copy image" "actions image";
-    gap: 0 1.5rem;
-    align-items: center;
+    gap: 0 2rem;
+    align-items: start;
     direction: rtl;
 }
 
 .station-content-copy {
     grid-area: copy;
-    align-self: end;
     min-width: 0;
 }
 
 .station-content-actions {
     grid-area: actions;
-    align-self: start;
     margin-top: 1rem;
 }
 
@@ -2250,6 +2335,7 @@ blockquote {
 @media (max-width: 767.98px) {
     .station-content-layout {
         grid-template-columns: 1fr;
+        grid-template-rows: none;
         grid-template-areas: "copy" "image" "actions";
         row-gap: 1.5rem;
     }

@@ -4,19 +4,19 @@ const people = [
   {
     name: 'אורי',
     image: 'images/ori-image-card.webp',
-    quote: '"כשמסבירים לי הרבה דברים בבת אחת, קשה לי לזכור מה לעשות."',
+    quote: 'כשמסבירים לי הרבה דברים בבת אחת, קשה לי לזכור מה לעשות.',
     need: 'צורך בהוראות קצרות, ברורות ומדורגות.'
   },
   {
     name: 'מאיה',
     image: 'images/maya-image-card.webp',
-    quote: '"רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות."',
+    quote: 'רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות.',
     need: 'רגישות לרעש וצורך בסביבת פעילות מותאמת.'
   },
   {
     name: 'נועם',
     image: 'images/noam-image-card.webp',
-    quote: '"קשה לי להצטרף ישר לפעילות, בלי לראות קודם מה עושים"',
+    quote: 'קשה לי להצטרף ישר לפעילות, בלי לראות קודם מה עושים',
     need: 'צורך בזמן הסתגלות ובאפשרויות השתתפות הדרגתיות.'
   }
 ];
@@ -154,11 +154,25 @@ let routeAnimating = false;
 let routeTween = null;
 
 /* ========== Meet the group - flip cards ========== */
+/* Decorative quotation mark for the people cards (drawn here, coloured with the card's accent colour).
+   An opening and a closing mark surround each quote. */
+const QUOTE_MARK_SVG =
+  '<svg class="quote-mark-icon" viewBox="15 58 500 355" focusable="false"><path d="M28 405C150 360 252 292 255 190C258 112 205 65 140 65C76 65 22 116 22 184C22 238 52 279 88 288C106 293 112 318 104 336C94 360 64 380 28 397C20 401 21 407 28 405ZM283 405C405 360 507 292 510 190C513 112 460 65 395 65C331 65 277 116 277 184C277 238 307 279 343 288C361 293 367 318 359 336C349 360 319 380 283 397C275 401 276 407 283 405Z"/></svg>';
+const quoteMark = side => `<span class="quote-mark quote-mark-${side}" aria-hidden="true">${QUOTE_MARK_SVG}</span>`;
+/* The quote with its marks. Each mark is kept on the same line as the word next to it (the first or the last word),
+   so a mark never wraps onto a line by itself. */
+function quoteWithMarks(text) {
+  const words = text.split(' '),
+    last = words.pop();
+  const first = words.length ? `<span class="quote-nowrap">${quoteMark('open')}${words.shift()}</span> ` : quoteMark('open');
+  const middle = words.length ? `${words.join(' ')} ` : '';
+  return `${first}${middle}<span class="quote-nowrap">${last}${quoteMark('close')}</span>`;
+}
 function renderPeople() {
   document.querySelector('#peopleCards').innerHTML = people
     .map(
       (p, i) =>
-        `<div class="col-md-4"><article class="person-card person-card-${i}"><div class="flip-card"><div class="flip-card-inner"><div class="flip-face person-front" id="personFront-${i}" aria-hidden="false"><div class="person-image-wrap" aria-hidden="true"><img class="person-image" src="${p.image}" alt="" loading="lazy"></div><h3>${p.name}</h3></div><div class="flip-face person-back" id="personDetail-${i}" aria-hidden="true" inert><h3>${p.name}</h3><blockquote class="person-quote">${p.quote}</blockquote><p class="person-detail"><strong>המאפיין המרכזי:</strong><br>${p.need}</p></div></div><button class="person-flip-button" type="button" aria-label="היפוך הכרטיס של ${p.name} כדי להכיר את המשתתף" aria-expanded="false" aria-controls="personDetail-${i}"></button></div></article></div>`
+        `<div class="col-md-4"><article class="person-card person-card-${i}"><div class="flip-card"><div class="flip-card-inner"><div class="flip-face person-front" id="personFront-${i}" aria-hidden="false"><div class="person-image-wrap" aria-hidden="true"><img class="person-image" src="${p.image}" alt="" loading="lazy"></div><h3>${p.name}</h3></div><div class="flip-face person-back" id="personDetail-${i}" aria-hidden="true" inert><h3>${p.name}</h3><blockquote class="person-quote">${quoteWithMarks(p.quote)}</blockquote><p class="person-detail"><strong>המאפיין המרכזי:</strong><br>${p.need}</p></div></div><button class="person-flip-button" type="button" aria-label="היפוך הכרטיס של ${p.name} כדי להכיר את המשתתף" aria-expanded="false" aria-controls="personDetail-${i}"></button></div></article></div>`
     )
     .join('');
   /* Flipping also swaps which face assistive technology can reach: the hidden face gets aria-hidden and inert. */
