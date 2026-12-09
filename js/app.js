@@ -16,7 +16,7 @@ const people = [
   {
     name: 'נועם',
     image: 'images/noam-image-card.webp',
-    quote: 'קשה לי להצטרף ישר לפעילות, בלי לראות קודם מה עושים',
+    quote: 'קשה לי להצטרף ישר לפעילות, בלי לראות קודם מה עושים.',
     need: 'צורך בזמן הסתגלות ובאפשרויות השתתפות הדרגתיות.'
   }
 ];
@@ -34,7 +34,7 @@ const principles = [
   {
     title: 'ממחישים את ההוראות',
     text: 'נעזרים בתמונות, בכרטיסיות, באמצעים חזותיים או בהדגמה קצרה כדי להראות מה צריך לעשות.',
-    example: 'נדגים כיצד לבחור כרטיסייה ולהניח אותה במקום המתאים, ונשתמש בתמונה של ילד מחפש כרטיסייה כדי להמחיש להם את פעולת החיפוש'
+    example: 'נדגים כיצד לבחור כרטיסייה ולהניח אותה במקום המתאים, ונשתמש בתמונה של ילד מחפש כרטיסייה כדי להמחיש לו את פעולת החיפוש.'
   },
   {
     title: 'מתקדמים בקצב המשתתף',
@@ -75,7 +75,7 @@ const stations = [
   ],
   [
     'מציעים מגוון תפקידים',
-    'נציע לנועם מגוון תפקידים- להתבונן במהלך הפעילות, למיין את הכרטיסיות, לחפש כרטיסייה מתאימה או להניח הכרטיסייה במקום הנכון בלוח.'
+    'נציע לנועם מגוון תפקידים – להתבונן במהלך הפעילות, למיין את הכרטיסיות, לחפש כרטיסייה מתאימה או להניח את הכרטיסייה במקום הנכון בלוח.'
   ],
   ['בוחרים דרך השתתפות', 'ניתן לנועם לבחור כיצד להשתתף בפעילות.'],
   [
@@ -119,9 +119,9 @@ const quizQuestions = [
     situation: 'במהלך הפעילות מאיה אומרת למדריך: "יש הרבה רעש מבחוץ וקשה לי להתרכז.”',
     q: 'מה כדאי לעשות?',
     opts: [
-      'נסגור את החלון או הדלת כדי להפחית את הרעש שנכנס מבחוץ.',
+      'לסגור את החלון או הדלת כדי להפחית את הרעש שנכנס מבחוץ.',
       'לסדר את הכרטיסיות בצורה ברורה ונגישה.',
-      'נרחיק את הגירויים שלא קשורים לפעילות עצמה.'
+      'להרחיק את הגירויים שלא קשורים לפעילות עצמה.'
     ],
     correct: 0,
     yes: 'נכון! סגירת החלון או הדלת עשויה להפחית את הרעשים מבחוץ ולאפשר למאיה להתרכז.',
@@ -137,7 +137,7 @@ const quizQuestions = [
       'לבקש מנועם להמתין לפעילות הבאה.'
     ],
     correct: 0,
-    yes: 'מעולה! אפשר לאפשר לנועם להתבונן ולהצטרף בהדרגה. הצעת כמה אפשרויות תאפשר לו לבחור את הדרך שבה נוח לו להשתתף.',
+    yes: 'מעולה! אפשר לתת לנועם להתבונן ולהצטרף בהדרגה. הצעת כמה אפשרויות תאפשר לו לבחור את הדרך שבה נוח לו להשתתף.',
     no: 'זכרו שנועם מעוניין להשתתף, אך זקוק לזמן. כדאי להציע אפשרויות שונות ולתת לו לבחור.'
   }
 ];
@@ -504,8 +504,8 @@ function renderQuiz() {
     quizIndex < 2
       ? `<button type="button" class="btn btn-primary" id="quizNext" ${!solved ? 'disabled' : ''}>שאלה הבאה</button>`
       : solved
-        ? `<a class="btn btn-primary" id="quizFinish" href="#assessment">המשך לההערכה המסכמת</a>`
-        : `<button type="button" class="btn btn-primary" id="quizFinish" disabled>המשך לההערכה המסכמת</button>`;
+        ? `<a class="btn btn-primary" id="quizFinish" href="#assessment">המשך להערכה המסכמת</a>`
+        : `<button type="button" class="btn btn-primary" id="quizFinish" disabled>המשך להערכה המסכמת</button>`;
 
   document.querySelector('#quiz').innerHTML =
     `<div class="quiz-progress"><strong>שאלה ${quizIndex + 1} מתוך 3</strong><div class="quiz-track" role="group" aria-label="מעבר בין שאלות">${progressDots}</div></div><p>${q.situation}</p><h3>${q.q}</h3><div class="option-stack ${solved ? 'quiz-answered' : ''}" role="radiogroup" aria-label="אפשרויות תשובה">${q.opts.map((option, i) => `<label class="quiz-option ${quizAnswers[quizIndex] === i ? 'quiz-selected' : ''}"><input type="radio" name="quizAnswer" value="${i}" ${solved ? 'disabled' : ''} ${quizAnswers[quizIndex] === i ? 'checked' : ''}><span>${option}</span></label>`).join('')}</div><div class="feedback ${answered ? (solved ? 'success' : 'try') : ''}" id="quizFeedback" aria-live="polite">${feedback}</div><div class="quiz-controls"><button type="button" class="btn btn-outline-primary" id="quizPrev" ${quizIndex === 0 ? 'disabled' : ''}>שאלה קודמת</button>${forward}</div>`;
@@ -551,7 +551,7 @@ const assessmentItems = [
       'איתי מתקשה להבין כיצד להתאים בין הכרטיסיות לתמונה שעל הלוח.',
       'ריבוי הכרטיסיות שמונחות לפניו מקשה עליו למצוא ולבחור את הכרטיסייה המתאימה.',
       'איתי אינו בטוח כיצד לבחור את הכרטיסייה המתאימה מתוך האפשרויות שעל השולחן.',
-      'איתי מתקשה להבין כיצד המשחק מתנהל ומה עליו לעשות במהלך הפעילות.'
+      'איתי מתקשה להבין כיצד הפעילות מתנהלת ומה עליו לעשות במהלכה.'
     ]
   },
   {
