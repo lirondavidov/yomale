@@ -1749,10 +1749,6 @@ blockquote {
     margin: 0;
 }
 
-.assessment-completion-retry {
-    margin: .35rem 0 0;
-}
-
 /* Session message at the top of the form (answers restored, review mode) */
 .assessment-session-status {
     max-width: none;

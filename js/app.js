@@ -1271,8 +1271,6 @@ function renderAssessmentSummary(moveFocus = true, headline = 'הטופס נשל
   score.textContent = `הציון שלך – ${Math.round((points / 4) * 100)} מתוך 100`;
   scoreLine.append(score, `. ${passed ? 'עברת' : 'לא עברת'} את הלומדה.${scoreNote ? ` ${scoreNote}` : ''}`);
   completion.replaceChildren(feedbackParagraph('assessment-completion-text', headline), scoreLine);
-  /* Inside Moodle, below a failing score: how to try again (a new attempt in the LMS). */
-  if (lms.connected && !passed) completion.append(feedbackParagraph('assessment-completion-retry', LMS_MESSAGES.retry));
   completion.hidden = false;
   if (moveFocus) completion.focus();
 }
@@ -1376,7 +1374,6 @@ const LMS_MESSAGES = {
   outside: 'היחידה פתוחה מחוץ למערכת הלמידה, ולכן התשובות והציון לא יישמרו.',
   outsideFinished: 'סיימת את ההערכה. התשובות לא נשמרו במערכת הלמידה.',
   outsideScoreNote: 'הציון לא דווח למערכת הלמידה.',
-  retry: 'כדי לנסות שוב, אפשר להתחיל ניסיון חדש ביחידה במערכת הלמידה.',
   alreadySubmitted: 'הטופס כבר נשלח.',
   checkFailedKept: 'הבדיקה לא נשמרה במערכת הלמידה. התשובות נשמרו במכשיר הזה.',
   checkFailed: 'הבדיקה לא נשמרה במערכת הלמידה.',
