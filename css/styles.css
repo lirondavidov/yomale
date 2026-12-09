@@ -1486,27 +1486,31 @@ blockquote {
     font-weight: 700;
 }
 
+/* Two columns of the same width. The bank and the list share the board's four rows (subgrid), and the rows are
+   equal (1fr), so every card and slot on both sides has the same height even when a text wraps to another line. */
 .assessment-sort-board {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, 1fr);
     direction: ltr;
-    align-items: start;
-    gap: 1.5rem;
+    gap: .7rem 1.5rem;
     margin-top: 1rem;
 }
 
 .assessment-sort-bank {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / span 4;
     display: grid;
+    grid-template-rows: subgrid;
     gap: .7rem;
     direction: rtl;
 }
 
 .assessment-sort-list {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / span 4;
     display: grid;
+    grid-template-rows: subgrid;
     gap: .7rem;
     margin: 0;
     padding: 0;
@@ -1781,17 +1785,20 @@ blockquote {
 @media (max-width: 767.98px) {
     .assessment-sort-board {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
         gap: 1rem;
     }
 
     .assessment-sort-list {
         grid-column: 1;
         grid-row: 1;
+        grid-template-rows: none;
     }
 
     .assessment-sort-bank {
         grid-column: 1;
         grid-row: 2;
+        grid-template-rows: none;
     }
 
     .assessment-sort-slot {
