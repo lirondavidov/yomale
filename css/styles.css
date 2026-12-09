@@ -620,6 +620,30 @@ p {
     box-shadow: var(--shadow)
 }
 
+/* Screens from 576px to 1199.98px: the Ori, Maya and Noam section uses the whole width with a small side margin,
+   instead of Bootstrap's fixed container width that left wide empty strips */
+@media (min-width: 576px) and (max-width: 1199.98px) {
+    #learn > .container {
+        max-width: none;
+        padding-inline: 1.5rem
+    }
+}
+
+/* On every screen the Ori, Maya and Noam blocks are at most 62.5rem (1000px) wide and centred, so the content does not
+   spread over the whole page */
+.lesson-card {
+    max-width: 62.5rem;
+    margin-inline: auto
+}
+
+/* Very wide screens (1400px and up) */
+@media (min-width: 1400px) {
+    /* The opening paragraph of each block keeps a readable line length (.lesson-card wins over the general rule below) */
+    .lesson-card .lesson-intro-copy p {
+        max-width: 63ch
+    }
+}
+
 .lesson-intro {
     display: grid;
     gap: 1rem;
@@ -1486,10 +1510,24 @@ blockquote {
     direction: rtl;
 }
 
+/* Every action card and every slot has the same height whether it is empty or holds an action, so nothing jumps while
+   dragging. The height fits the longest action (two lines; three on narrow tablets and phones). */
 .assessment-sort-source, .assessment-sort-slot {
-    min-height: 5.5rem;
+    min-height: 6rem;
     box-sizing: border-box;
     transition: transform .18s ease, box-shadow .18s ease;
+}
+
+@media (min-width: 768px) and (max-width: 899.98px) {
+    .assessment-sort-source, .assessment-sort-slot {
+        min-height: 8.1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .assessment-sort-source, .assessment-sort-slot {
+        min-height: 7.5rem;
+    }
 }
 
 .assessment-sort-source:not(.is-assigned):hover, .assessment-sort-slot:not(.is-empty):hover {
@@ -1669,6 +1707,12 @@ blockquote {
 .assessment-actions {
     margin-top: 2rem;
     text-align: center;
+}
+
+/* The final submit button is a little larger than the other buttons */
+#submitAssessment {
+    padding: .9rem 2.25rem;
+    font-size: 1.4rem
 }
 
 /* Closing message after the final submission, inside the assessment form under the questions.
@@ -2231,6 +2275,13 @@ blockquote {
 
     .station-content-media {
         align-self: center;
+    }
+
+    /* The text column is at most 34rem wide, and the text and image are centred together in the frame, so the image
+       stays close to the text (.noam-route makes this win over the general rule below) */
+    .noam-route .station-content-layout {
+        grid-template-columns: minmax(0, 34rem) minmax(13rem, 22rem);
+        justify-content: center;
     }
 }
 
