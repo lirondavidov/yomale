@@ -1965,7 +1965,8 @@ function startLmsSession() {
   } else if (unrecognized) {
     lms.serverWriteBlocked = true;
     showSessionStatus(LMS_MESSAGES.unrecognized);
-  } else if (!lms.serverWriteBlocked && status === 'not attempted' && pipwerks.SCORM.set('cmi.core.lesson_status', 'incomplete'))
+  } else if (!lms.serverWriteBlocked && (status === 'not attempted' || status === 'browsed') &&
+    pipwerks.SCORM.set('cmi.core.lesson_status', 'incomplete'))
     pipwerks.SCORM.save();
 
   /* The server holds a state of this attempt. */
@@ -2038,9 +2039,10 @@ function formatSessionTime(milliseconds) {
     hours = Math.min(9999, Math.floor(total / 3600));
   return `${String(hours).padStart(4, '0')}:${String(Math.floor((total % 3600) / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
-/* Runs once (pagehide, with beforeunload as a backup). Normal launch: session_time, then quit. Review / browse:
-   quit only (the wrapper itself writes cmi.core.exit and commits inside quit). Writing blocked (unknown mode, or
-   suspend_data not read / not recognized): no call at all, since quit itself writes. Outside Moodle or after a
+/* Runs once (pagehide, with beforeunload as a backup). Normal launch: session_time, then quit. Review: quit only.
+   Browse: lesson_status browsed when not attempted at launch, then quit (the wrapper itself writes cmi.core.exit
+   and commits inside quit). Writing blocked (unknown mode, or suspend_data not read / not recognized): no call at
+   all, since quit itself writes. Outside Moodle or after a
    failed connection: nothing to end. cmi.core.exit is left to the wrapper (suspend unless passed or completed,
    otherwise logout). After this, no call reaches the LMS. */
 let lmsSessionEnded = false;
@@ -2051,6 +2053,10 @@ function endLmsSession() {
   lms.terminated = true;
   if (lms.mode === 'normal' && !pipwerks.SCORM.set('cmi.core.session_time', formatSessionTime(Date.now() - lms.launchTime)))
     console.warn('Yomale: cmi.core.session_time was not saved, LMS error', pipwerks.SCORM.debug.getCode());
+  /* Preview of an attempt not started yet: marked as browsed, since on LMSFinish Moodle turns not attempted into
+     completed, and a preview alone would show the attempt as completed. */
+  if (lms.mode === 'browse' && lms.statusAtLaunch === 'not attempted' && !pipwerks.SCORM.set('cmi.core.lesson_status', 'browsed'))
+    console.warn('Yomale: cmi.core.lesson_status browsed was not saved, LMS error', pipwerks.SCORM.debug.getCode());
   if (!pipwerks.SCORM.quit()) console.warn('Yomale: LMSFinish failed, LMS error', pipwerks.SCORM.debug.getCode());
 }
 window.addEventListener('pagehide', endLmsSession);
