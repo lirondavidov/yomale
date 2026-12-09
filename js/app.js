@@ -519,14 +519,15 @@ function renderQuiz() {
     })
   );
   /* After re-rendering, keyboard focus returns to the chosen answer (still open after a wrong answer), or moves
-     to the forward button once the question is solved and its answers are locked. */
+     to the forward button once the question is solved and its answers are locked. preventScroll keeps the page
+     where it is (moving focus to the button would otherwise scroll down to it). */
   document.querySelectorAll('[name=quizAnswer]').forEach(input =>
     input.addEventListener('change', () => {
       const value = Number(input.value);
       quizAnswers[quizIndex] = value;
       renderQuiz();
-      if (quizSolved(quizIndex)) document.querySelector('#quizNext, #quizFinish')?.focus();
-      else document.querySelector(`[name=quizAnswer][value="${value}"]`)?.focus();
+      if (quizSolved(quizIndex)) document.querySelector('#quizNext, #quizFinish')?.focus({ preventScroll: true });
+      else document.querySelector(`[name=quizAnswer][value="${value}"]`)?.focus({ preventScroll: true });
     })
   );
   document.querySelector('#quizPrev').addEventListener('click', () => {
