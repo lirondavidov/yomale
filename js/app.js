@@ -1856,17 +1856,19 @@ function openResumeDialog(state) {
     : 'טוב לראות אותך שוב!';
   showResumeDialog();
 }
-/* Focus is set explicitly: on page load the browser may skip autofocus (for example when the URL has a #). */
+/* The focus goes to the dialog itself (a screen reader reads its title and text), so no focus ring appears on a
+   button when the page opens; Tab moves to the buttons. Set explicitly: on page load the browser may skip it
+   (for example when the URL has a #). */
 function showResumeDialog() {
   resumeDialog.showModal();
-  document.querySelector('#resumeContinue').focus();
+  resumeDialog.focus();
 }
 /* Scrolling to a # in the URL at the end of page load can clear the focus: it is set again then. */
 window.addEventListener(
   'load',
   () => {
-    if (resumeDialog.open && !resumeDialog.contains(document.activeElement))
-      document.querySelector('#resumeContinue').focus();
+    if (resumeDialog.open && !resumeDialog.contains(document.activeElement) && document.activeElement !== resumeDialog)
+      resumeDialog.focus();
   },
   { once: true }
 );
@@ -1911,10 +1913,11 @@ document.querySelector('#resumeRestart').addEventListener('click', () => {
 });
 document.querySelector('#restartConfirmYes').addEventListener('click', () => restartConfirmDialog.close('confirm'));
 document.querySelector('#restartConfirmNo').addEventListener('click', () => restartConfirmDialog.close());
-/* "Cancel" or Escape returns to the resume dialog. */
+/* "Cancel" or Escape means not starting over, so the assessment continues from where the learner stopped (the
+   same as "continue" in the resume dialog). */
 restartConfirmDialog.addEventListener('close', () => {
   if (restartConfirmDialog.returnValue === 'confirm') restartAssessment();
-  else if (lms.pendingState) showResumeDialog();
+  else if (lms.pendingState) resumeAssessment();
   restartConfirmDialog.returnValue = '';
 });
 /* ========== Moodle - launch ========== */

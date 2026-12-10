@@ -982,7 +982,8 @@ p {
 }
 
 /* The dialog itself gets the focus when it is opened by touch or mouse; it is a container, so no ring. */
-.maya-dialog:focus {
+.maya-dialog:focus,
+#resumeDialog:focus {
     outline: none
 }
 
