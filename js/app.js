@@ -1713,7 +1713,9 @@ function saveLmsProgress(submitted = false) {
       buildInteractionRecords(submitted),
       submitted ? finalScoreFields() : null
     );
-  const kept = writeAssessmentDraft({ ...currentAssessmentState(), sub: false });
+  /* rep marks a submission the server reported as saved: if a later launch finds the server empty, it is a new
+     Moodle attempt, and the copy is not offered as an unsubmitted assessment. */
+  const kept = writeAssessmentDraft({ ...currentAssessmentState(), sub: false, rep: submitted && saved });
   return { attempted, saved, kept };
 }
 /* After a check: a message when the save was tried and failed; it is removed after a successful check. */
@@ -1909,7 +1911,7 @@ document.querySelector('#resumeRestart').addEventListener('click', () => {
 });
 document.querySelector('#restartConfirmYes').addEventListener('click', () => restartConfirmDialog.close('confirm'));
 document.querySelector('#restartConfirmNo').addEventListener('click', () => restartConfirmDialog.close());
-/* "Back" or Escape returns to the resume dialog. */
+/* "Cancel" or Escape returns to the resume dialog. */
 restartConfirmDialog.addEventListener('close', () => {
   if (restartConfirmDialog.returnValue === 'confirm') restartAssessment();
   else if (lms.pendingState) showResumeDialog();
@@ -2049,18 +2051,16 @@ function startLmsSession() {
     return;
   }
 
-  /* The server was read and is empty. The local copy is deleted (a new Moodle attempt starts clean) only when all
-     five conditions hold; otherwise it may be this same attempt with nothing saved yet. */
+  /* The server was read and is empty. The local copy is deleted (a new Moodle attempt starts clean) only when the
+     server holds nothing of this attempt and either Moodle marks the entry as new (ab-initio, with a confirmed copy)
+     or the copy is of a submission the server reported; otherwise it may be this same attempt with nothing saved yet. */
   const entry = lmsGet('cmi.core.entry'),
     count = lmsGet('cmi.interactions._count');
+  const serverEmpty = lms.mode === 'normal' && suspendReadOk && suspendText === '' && count === '0';
+  /* A copy of a submission the server reported as saved, with nothing on the server now: the learner already
+     submitted and started a new attempt in Moodle, so the form opens empty, without the resume dialog. */
   const isNewAttempt =
-    !!draft &&
-    lms.mode === 'normal' &&
-    suspendReadOk &&
-    suspendText === '' &&
-    entry === 'ab-initio' &&
-    count === '0' &&
-    draft.confirmed;
+    !!draft && serverEmpty && ((entry === 'ab-initio' && draft.confirmed) || draft.rep === true);
   if (isNewAttempt) {
     removeAssessmentDraft();
     draft = null;
