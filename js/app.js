@@ -275,7 +275,7 @@ function renderMaya() {
   const dialog = document.querySelector('#mayaDialog');
   const content = document.querySelector('#mayaDialogContent');
   document.querySelectorAll('[data-hotspot]').forEach(button =>
-    button.addEventListener('click', () => {
+    button.addEventListener('click', event => {
       const item = maya[Number(button.dataset.hotspot)];
       document
         .querySelectorAll('[data-hotspot]')
@@ -283,6 +283,9 @@ function renderMaya() {
       content.innerHTML = `<h4 id="mayaDialogTitle">${item.title}</h4><p>${item.text}</p><div class="maya-example"><strong>מה נעשה?</strong><p>${item.examples}</p></div>`;
       /* showModal() opens a native modal dialog. Escape-to-close, an inert background and returning focus to the hotspot are built-in browser behaviour, not code in this file. */
       if (!dialog.open) dialog.showModal();
+      /* Opened by touch or mouse: the focus goes to the dialog itself, so no focus ring appears on the close button.
+         Opened from the keyboard (detail 0): the focus stays on the close button, with its ring. */
+      if (event.detail !== 0) dialog.focus();
     })
   );
   dialog.querySelector('.maya-dialog-close').addEventListener('click', () => dialog.close());
@@ -348,13 +351,16 @@ function setRouteProgress(stationIndex) {
     routeSegments(svg).forEach((path, i) => drawRouteSegment(path, i < stationIndex ? 1 : 0))
   );
 }
-/* Animates the next segment of the visible route with GSAP (1.2s, power2.inOut), then calls onComplete. With reduced motion, or without GSAP or the segment, the route is drawn instantly instead. While routeAnimating is true, station clicks and the Next button are ignored. */
+/* Animates the next segment of the visible route with GSAP (1.2s, power2.inOut), then calls onComplete. With reduced motion, without GSAP or the segment, or when the segment is not on the screen (on a phone the route is above the content box), the route is drawn instantly and the next station opens at once, so the Next button does not seem to wait for nothing. While routeAnimating is true, station clicks and the Next button are ignored. */
 function advanceRoute(nextStation, onComplete) {
   const svg = [...document.querySelectorAll('.station-route')].find(
     item => item.getClientRects().length
   );
   const path = svg && routeSegments(svg)[nextStation - 1];
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !path) {
+  const segment = path?.getBoundingClientRect(),
+    headerBottom = document.querySelector('.site-header-bar').getBoundingClientRect().bottom,
+    onScreen = !!segment && segment.bottom > headerBottom && segment.top < window.innerHeight;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !path || !onScreen) {
     setRouteProgress(nextStation);
     onComplete();
     return;

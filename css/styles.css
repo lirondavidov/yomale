@@ -136,11 +136,16 @@ p {
     min-height: 4.5rem
 }
 
-/* Phones: the bar is full width, so it gets the same side space as the page content (Bootstrap's .navbar padding
+/* Phones: the bar is full width, so it gets side space like the opening below it (Bootstrap's .navbar padding
    removes the .container padding). */
 @media (max-width: 575.98px) {
     .site-header-bar .navbar.container {
-        padding-inline: calc(var(--bs-gutter-x) * .5)
+        padding-inline: 1.25rem
+    }
+
+    /* The opening (notice, greeting, title and text) gets more space from the screen sides. */
+    .hero > .container {
+        padding-inline: 1.25rem
     }
 }
 
@@ -968,6 +973,11 @@ p {
     outline-offset: 2px
 }
 
+/* The dialog itself gets the focus when it is opened by touch or mouse; it is a container, so no ring. */
+.maya-dialog:focus {
+    outline: none
+}
+
 .maya-example {
     padding: 1rem 1.2rem;
     border-radius: .9rem;
@@ -1387,6 +1397,11 @@ blockquote {
 .form-control:focus {
     border-color: #005fcc;
     box-shadow: 0 0 0 3px #005fcc44
+}
+
+/* Question 5: while typing, the blue border is the focus sign, without the extra frame around the field. */
+#openAnswer:focus-visible {
+    outline: none !important
 }
 
 /* Part D assessment form */
