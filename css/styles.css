@@ -887,7 +887,15 @@ p {
     transition: opacity .15s ease
 }
 
-.hotspot:hover::after, .hotspot:focus-visible::after {
+/* The name label shows on hover only on devices that really hover (mouse). On a touch screen a tap opens the
+   dialog directly, without the label first. From the keyboard it shows on focus. */
+@media (hover: hover) {
+    .hotspot:hover::after {
+        opacity: 1
+    }
+}
+
+.hotspot:focus-visible::after {
     opacity: 1
 }
 
