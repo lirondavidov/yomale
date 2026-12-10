@@ -1913,7 +1913,7 @@ document.querySelector('#resumeRestart').addEventListener('click', () => {
 });
 document.querySelector('#restartConfirmYes').addEventListener('click', () => restartConfirmDialog.close('confirm'));
 document.querySelector('#restartConfirmNo').addEventListener('click', () => restartConfirmDialog.close());
-/* "Cancel" or Escape means not starting over, so the assessment continues from where the learner stopped (the
+/* "Continue from where I stopped" or Escape means not starting over, so the assessment continues from where the learner stopped (the
    same as "continue" in the resume dialog). */
 restartConfirmDialog.addEventListener('close', () => {
   if (restartConfirmDialog.returnValue === 'confirm') restartAssessment();
