@@ -136,6 +136,14 @@ p {
     min-height: 4.5rem
 }
 
+/* Phones: the bar is full width, so it gets the same side space as the page content (Bootstrap's .navbar padding
+   removes the .container padding). */
+@media (max-width: 575.98px) {
+    .site-header-bar .navbar.container {
+        padding-inline: calc(var(--bs-gutter-x) * .5)
+    }
+}
+
 .navbar-brand {
     padding-block: 1px;
     font-size: 1.65rem
@@ -1538,6 +1546,15 @@ blockquote {
     }
 }
 
+/* On a touch screen a card lifts as soon as it is touched: the touch is not taken for scrolling or for the long-press
+   menu (the page scrolls by itself when a card is dragged near the edge). */
+.assessment-sort-source:not(.is-assigned):not(:disabled), .assessment-sort-slot[draggable="true"] {
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 .assessment-sort-source:not(.is-assigned):hover, .assessment-sort-slot:not(.is-empty):hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 14px rgba(7,27,75,.16);
@@ -1948,6 +1965,12 @@ blockquote {
 
     .navbar-collapse {
         padding: .6rem 0
+    }
+
+    /* Each station title on two lines (the last word on its own line), so the titles look alike and the bold title
+       of the current station does not change its line count. */
+    .station-title-end {
+        display: block
     }
 
     .station-list {

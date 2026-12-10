@@ -228,7 +228,7 @@ function renderPrinciples() {
       d: 'M16 0 H68 C68 22 122 22 122 0 H174 Q190 0 190 16 V174 Q190 190 174 190 H16 Q0 190 0 174 V122 C-22 122 -22 68 0 68 V16 Q0 0 16 0 Z'
     }
   ];
-  wrap.innerHTML = `<svg class="ori-puzzle-svg" viewBox="0 0 440 440" aria-hidden="true" focusable="false">${pieces.map(({ i, x, y, d }) => `<g transform="translate(${x} ${y})"><g class="ori-piece piece-${i + 1}" data-piece="${i}"><path class="piece-shape" d="${d}"/><text class="piece-number" x="95" y="62">${i + 1}</text><text class="piece-label" x="95" y="120" direction="rtl"><tspan x="95">${['מחלקים', 'משתמשים בשפה', 'ממחישים את', 'מתקדמים בקצב'][i]}</tspan><tspan x="95" dy="1.35em">${['לשלבים', 'פשוטה', 'ההוראות', 'המשתתף'][i]}</tspan></text></g></g>`).join('')}</svg>${principles.map((p, i) => `<button class="puzzle-hit-area puzzle-hit-${i + 1}" type="button" aria-label="חלק ${i + 1}: ${p.title}" aria-pressed="${i === 0}" data-principle="${i}"></button>`).join('')}`;
+  wrap.innerHTML = `<svg class="ori-puzzle-svg" viewBox="0 0 440 440" aria-hidden="true" focusable="false">${pieces.map(({ i, x, y, d }) => `<g transform="translate(${x} ${y})"><g class="ori-piece piece-${i + 1}" data-piece="${i}"><path class="piece-shape" d="${d}"/><text class="piece-number" x="95" y="62">${i + 1}</text><text class="piece-label" x="95" y="120" direction="rtl">${['מחלקים', 'משתמשים בשפה', 'ממחישים את', 'מתקדמים בקצב'][i]}</text><text class="piece-label" x="95" y="152.4" direction="rtl">${['לשלבים', 'פשוטה', 'ההוראות', 'המשתתף'][i]}</text></g></g>`).join('')}</svg>${principles.map((p, i) => `<button class="puzzle-hit-area puzzle-hit-${i + 1}" type="button" aria-label="חלק ${i + 1}: ${p.title}" aria-pressed="${i === 0}" data-principle="${i}"></button>`).join('')}`;
   wrap.addEventListener('click', e => {
     const b = e.target.closest('[data-principle]');
     if (b) showPrinciple(Number(b.dataset.principle));
@@ -397,7 +397,7 @@ function renderStations() {
           : i === activeStation
             ? 'פעילה'
             : 'פתוחה';
-      return `<li class="station-node ${locked ? 'station-node-locked' : completed ? 'station-node-complete' : 'station-node-open'}"><button type="button" class="station-button" data-station="${i}" aria-label="תחנה ${i + 1}: ${title}, ${state}" ${locked ? 'disabled' : ''} ${i === activeStation ? 'aria-current="step"' : ''}><span class="station-marker" aria-hidden="true">${i + 1}</span></button><span class="station-title">${title}</span></li>`;
+      return `<li class="station-node ${locked ? 'station-node-locked' : completed ? 'station-node-complete' : 'station-node-open'}"><button type="button" class="station-button" data-station="${i}" aria-label="תחנה ${i + 1}: ${title}, ${state}" ${locked ? 'disabled' : ''} ${i === activeStation ? 'aria-current="step"' : ''}><span class="station-marker" aria-hidden="true">${i + 1}</span></button><span class="station-title">${title.slice(0, title.lastIndexOf(' '))}<span class="station-title-end"> ${title.slice(title.lastIndexOf(' ') + 1)}</span></span></li>`;
     })
     .join('');
   /* The station list is re-rendered after every unlock; the delegated click listener on the list is attached only once (data-listener-attached guard). */
@@ -749,7 +749,18 @@ function resetOpenAnswer() {
   document.querySelector('#openAnswerError').textContent = '';
   updateOpenAnswerCounter();
 }
-document.querySelector('#openAnswer').addEventListener('input', () => {
+document.querySelector('#openAnswer').addEventListener('input', event => {
+  /* Some phones let a pasted text pass maxlength: the extra characters are removed where they were inserted (just
+     before the caret), as maxlength does. */
+  const field = event.target,
+    excess = field.value.length - OPEN_ANSWER_MAX_LENGTH;
+  if (excess > 0) {
+    const end = field.selectionEnd ?? field.value.length;
+    let start = Math.max(0, end - excess);
+    if (start > 0 && /[\uD800-\uDBFF]/.test(field.value[start - 1])) start -= 1;
+    field.value = field.value.slice(0, start) + field.value.slice(end);
+    field.setSelectionRange(start, start);
+  }
   updateOpenAnswerCounter();
   if (openAnswerChecked) showOpenAnswerValidation(false);
 });
@@ -810,6 +821,12 @@ function initAssessmentPointerDrag() {
         const id = Number(item.dataset.action);
         if (!Number.isInteger(id)) return;
         event.preventDefault();
+        /* A floating card left from an interrupted drag is removed before a new drag starts. */
+        cancelAssessmentPointerDrag();
+        /* The card keeps receiving the pointer events even when the finger moves off it. */
+        try {
+          item.setPointerCapture(event.pointerId);
+        } catch {}
         const rect = item.getBoundingClientRect(),
           preview = item.cloneNode(true);
         preview.classList.add('assessment-drag-preview');
@@ -840,22 +857,22 @@ function initAssessmentPointerDrag() {
       event.preventDefault();
       assessmentPointerDrag.preview.style.left = `${event.clientX - assessmentPointerDrag.offsetX}px`;
       assessmentPointerDrag.preview.style.top = `${event.clientY - assessmentPointerDrag.offsetY}px`;
+      assessmentPointerDrag.clientY = event.clientY;
+      if (!assessmentPointerDrag.scrollFrame) assessmentPointerDrag.scrollFrame = requestAnimationFrame(scrollWhileDragging);
     },
     { passive: false }
   );
   document.addEventListener('pointerup', event => {
     if (!assessmentPointerDrag || event.pointerId !== assessmentPointerDrag.pointerId) return;
     if (assessmentLocked) {
-      assessmentPointerDrag.preview.remove();
-      assessmentPointerDrag = null;
+      cancelAssessmentPointerDrag();
       return;
     }
     const drag = assessmentPointerDrag,
       target = document
         .elementFromPoint(event.clientX, event.clientY)
         ?.closest('.assessment-sort-slot');
-    assessmentPointerDrag = null;
-    drag.preview.remove();
+    cancelAssessmentPointerDrag();
     if (!target) return;
     const destination = Number(target.dataset.slot);
     /* From the bank: put the card in the target slot (a card already there returns to the bank). From a slot: swap the two slots. */
@@ -869,9 +886,37 @@ function initAssessmentPointerDrag() {
   });
   document.addEventListener('pointercancel', event => {
     if (!assessmentPointerDrag || event.pointerId !== assessmentPointerDrag.pointerId) return;
-    assessmentPointerDrag.preview.remove();
-    assessmentPointerDrag = null;
+    cancelAssessmentPointerDrag();
   });
+  /* The floating card never stays on the page: it is removed when the browser starts its own drag (a long press on
+     a phone), and when the page loses focus or is hidden in the middle of a drag. */
+  document.addEventListener('dragstart', cancelAssessmentPointerDrag);
+  window.addEventListener('blur', cancelAssessmentPointerDrag);
+  document.addEventListener('visibilitychange', cancelAssessmentPointerDrag);
+}
+/* Ends a pointer drag without placing the card: the floating card and the edge scrolling stop. */
+function cancelAssessmentPointerDrag() {
+  if (!assessmentPointerDrag) return;
+  cancelAnimationFrame(assessmentPointerDrag.scrollFrame);
+  assessmentPointerDrag.preview.remove();
+  assessmentPointerDrag = null;
+}
+/* While a card is dragged near the top or bottom edge of the window, the page scrolls, so a slot that is not on
+   the screen (on a phone the slots and the cards do not fit together) can still be reached. */
+function scrollWhileDragging() {
+  const drag = assessmentPointerDrag;
+  if (!drag) return;
+  drag.scrollFrame = 0;
+  const edge = Math.min(80, window.innerHeight / 5),
+    topSpace = drag.clientY - document.querySelector('.site-header-bar').getBoundingClientRect().bottom,
+    bottomSpace = window.innerHeight - drag.clientY;
+  let step = 0;
+  if (topSpace < edge) step = -Math.ceil(((edge - Math.max(topSpace, 0)) / edge) * 14);
+  else if (bottomSpace < edge) step = Math.ceil(((edge - Math.max(bottomSpace, 0)) / edge) * 14);
+  if (!step) return;
+  /* instant: the page's smooth scrolling would restart on every frame and hardly move. */
+  window.scrollBy({ top: step, behavior: 'instant' });
+  drag.scrollFrame = requestAnimationFrame(scrollWhileDragging);
 }
 function renderAssessmentOrder() {
   const slots = document.querySelector('#assessmentSortSlots'),
