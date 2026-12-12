@@ -187,7 +187,7 @@ p {
 }
 
 .nav-link.is-active {
-    text-decoration: none;
+    text-decoration: none
 }
 
 .nav-link:focus-visible {
@@ -629,9 +629,12 @@ p {
 }
 
 /* ========== Learning units - shared intro (Ori, Maya, Noam) ========== */
+/* On every screen the Ori, Maya and Noam blocks are at most 62.5rem (1000px) wide and centred, so the content does not
+   spread over the whole page */
 .lesson-card {
+    max-width: 62.5rem;
     padding: clamp(1.25rem, 4vw, 2.5rem);
-    margin: 2rem 0;
+    margin: 2rem auto;
     background: var(--white);
     border-radius: var(--radius);
     box-shadow: var(--shadow)
@@ -644,13 +647,6 @@ p {
         max-width: none;
         padding-inline: 1.5rem
     }
-}
-
-/* On every screen the Ori, Maya and Noam blocks are at most 62.5rem (1000px) wide and centred, so the content does not
-   spread over the whole page */
-.lesson-card {
-    max-width: 62.5rem;
-    margin-inline: auto
 }
 
 /* Very wide screens (1400px and up) */
