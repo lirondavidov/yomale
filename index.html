@@ -14,9 +14,12 @@
   <link rel="stylesheet" href="css/styles.css?v=86">
 </head>
 <body>
+  <!-- Skip link: lets keyboard users jump past the navigation -->
   <a class="skip-link" href="#top">דילוג לתוכן הראשי</a>
+  <!-- Header: logo, main navigation and the unit opening (hero) -->
   <header class="site-header">
     <div class="site-header-bar">
+    <!-- Main navigation (collapses into a menu button on small screens) -->
     <nav class="navbar navbar-expand-lg container" aria-label="ניווט ראשי">
       <a class="navbar-brand" href="#top" aria-label="יומלא – לראש העמוד"><span class="brand-logo-window"><img src="images/logo.png" alt=""></span></a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="פתיחת תפריט">☰</button>
@@ -30,6 +33,7 @@
       </div>
     </nav>
     </div>
+    <!-- Hero: LMS status notice, learner greeting and unit intro -->
     <section class="hero section-pad" id="top" tabindex="-1" aria-labelledby="hero-title">
       <div class="container">
         <p class="lms-status-notice" id="lmsStatusNotice" hidden></p>
@@ -50,6 +54,7 @@
 
   <main id="main">
 
+    <!-- Section 1: participant flip cards (built by js/app.js) -->
     <section class="section-pad" id="people" aria-labelledby="people-title">
       <div class="container">
         <div class="section-heading"><h2 id="people-title">לפני שמתחילים – מכירים את המשתתפים</h2><p>לכל אחד יש צורך מעט שונה, וכדי שכולם יוכלו להשתתף, נצטרך להתאים עבורם את הפעילות.
@@ -58,9 +63,11 @@
       <div class="container-fluid people-card-grid"><div class="row g-4" id="peopleCards"></div></div>
     </section>
 
+    <!-- Section 2: learning the adjustments, one lesson card per participant -->
     <section class="section-pad section-tint" id="learn" aria-labelledby="learn-title">
       <div class="container">
         <div class="section-heading"><h2 id="learn-title">לומדים להתאים את הפעילות</h2><p>הפעילות שלנו: הרכבת תמונה משותפת באמצעות כרטיסיות נייר מוכנות, לילדים בגילאי 8–12.</p></div>
+        <!-- Ori: adjusting the instructions (four-principle puzzle) -->
         <article class="lesson-card" aria-labelledby="ori-title">
           <div class="lesson-intro">
             <div class="lesson-intro-top"><span class="lesson-number lesson-number-ori"><img src="images/ori-image-card.webp" alt="אורי"></span><p class="lesson-quote lesson-quote-ori">"כשמסבירים לי הרבה דברים בבת אחת, קשה לי לזכור מה לעשות."
@@ -73,6 +80,7 @@
           </div>
         </article>
 
+        <!-- Maya: adjusting the environment (room hotspots that open an info dialog) -->
         <article class="lesson-card" aria-labelledby="maya-title">
           <div class="lesson-intro">
             <div class="lesson-intro-top"><span class="lesson-number lesson-number-maya"><img src="images/maya-image-card.webp" alt="מאיה"></span><p class="lesson-quote lesson-quote-maya">"רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות."</p></div>
@@ -87,6 +95,7 @@
           <dialog class="maya-dialog" id="mayaDialog" tabindex="-1" aria-labelledby="mayaDialogTitle"><button type="button" class="maya-dialog-close" aria-label="סגירת חלונית המידע">×</button><div id="mayaDialogContent"></div></dialog>
         </article>
 
+        <!-- Noam: adjusting participation (four-station route, with desktop and mobile paths) -->
         <article class="lesson-card" aria-labelledby="noam-title">
           <div class="lesson-intro">
             <div class="lesson-intro-top"><span class="lesson-number lesson-number-noam"><img src="images/noam-image-card.webp" alt="נועם"></span><p class="lesson-quote lesson-quote-noam">"קשה לי להצטרף ישר לפעילות, בלי לראות קודם מה עושים."
@@ -98,23 +107,27 @@
         </article>      </div>
     </section>
 
+    <!-- Section 3: practice quiz with instant feedback (built by js/app.js) -->
     <section class="section-pad" id="practice" aria-labelledby="practice-title">
       <div class="container narrow-container"><div class="section-heading"><h2 id="practice-title">איך תתאימו את הפעילות?</h2><p>בכל מצב בחרו את ההתאמה הנכונה ביותר.</p></div>
         <div class="quiz-card" id="quiz" aria-live="polite"></div>
       </div>
     </section>
 
+    <!-- Section 4: final assessment, reported to the LMS -->
     <section class="section-pad assessment-section" id="assessment" aria-labelledby="assessment-title">
       <div class="container narrow-container">
         <div class="section-heading"><h2 id="assessment-title">הערכה מסכמת – מתאימים פעילות לקבוצה</h2></div>
         <form id="assessmentForm" class="assessment-card" novalidate>
           <p class="assessment-session-status" id="assessmentSessionStatus" tabindex="-1" role="status" aria-atomic="false" aria-relevant="additions"></p>
+          <!-- Part A: case study and questions 1-4 (built by js/app.js), checked with feedback -->
           <h3 class="assessment-part-title">חלק א׳ – מתמודדים עם מקרה חדש</h3>
           <div class="case-box" id="assessmentCase"><h3>מקרה חדש – מה הייתם עושים?</h3><p>במהלך פעילות קבוצתית להרכבת תמונה מכרטיסיות נייר, המדריך מניח על השולחן את כל הכרטיסיות שהוכנו מראש.</p><p>איתי, אחד המשתתפים בקבוצה, מסתכל על הכרטיסיות ומנסה למצוא את החלק המתאים לתמונה. לאחר כמה ניסיונות הוא מתקשה לבחור, מתחיל להזיז את הכרטיסיות ואומר:</p><blockquote>"יש כאן יותר מדי כרטיסיות, אני לא מצליח למצוא את מה שאני מחפש!”</blockquote><p class="mb-0">המדריך רוצה לעזור לאיתי להשתתף בפעילות, אבל לא בטוח כיצד כדאי להתאים אותה.</p></div>
           <div id="assessmentQuestions"></div>
           <div class="assessment-actions">
             <button type="button" class="btn btn-primary btn-lg" id="checkAssessment">בדיקת התשובות</button>
           </div>
+          <!-- Part B: open question 5 (validated: words, concepts and up to 255 characters) -->
           <section class="assessment-part" aria-labelledby="assessmentPartB">
             <h3 class="assessment-part-title" id="assessmentPartB">חלק ב׳ – מתאימים את הפעילות למאיה</h3>
             <div class="case-box" id="mayaCase"><p>בקבוצה משתתפת גם מאיה. לפני הפעילות היא סיפרה:</p><blockquote>”רעש מקשה עליי להתרכז. כשיש הרבה קולות מסביב, קשה לי להתמקד בפעילות.”</blockquote></div>
@@ -129,6 +142,7 @@
           </section>
           <div class="assessment-completion" id="assessmentCompletion" tabindex="-1" hidden></div>
         </form>
+        <!-- Submit button and the assessment dialogs (submit confirmation, resume, restart) -->
         <div class="assessment-actions">
           <button type="button" class="btn btn-primary btn-lg" id="submitAssessment">שליחה והגשת הלומדה</button>
           <p class="assessment-actions-note" id="submitUnavailableNote" hidden></p>
@@ -160,6 +174,7 @@
       </div>
     </section>
   </main>
+  <!-- Footer: logo, footer navigation, credits and copyright -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-top">
@@ -177,6 +192,7 @@
       <p class="footer-copyright">© יומלא 2026 · קורס תכנות 3, מטלת אמצע · לירון דוידוב וניצן בר</p>
     </div>
   </footer>
+  <!-- Scripts: Bootstrap, GSAP, the pipwerks SCORM wrapper, then the unit logic -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
   <script src="SCORM_API_wrapper.js"></script>
